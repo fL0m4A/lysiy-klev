@@ -1,0 +1,1392 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0d1b23" />
+  <title>Лысый клёв — прототип</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0c171e;
+      --panel: #14242d;
+      --panel-2: #192d37;
+      --line: rgba(215, 238, 239, .11);
+      --muted: #9ab0b6;
+      --text: #f3f7f4;
+      --mint: #a7efc3;
+      --mint-dark: #193f36;
+      --gold: #ffd47c;
+      --danger: #ff8c79;
+      --shadow: 0 18px 50px rgba(0,0,0,.24);
+    }
+    * { box-sizing: border-box; }
+    html { min-height: 100%; background: var(--bg); }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--text);
+      background:
+        radial-gradient(ellipse at 12% 0%, rgba(52,113,102,.22), transparent 34rem),
+        radial-gradient(ellipse at 100% 20%, rgba(58,103,127,.16), transparent 30rem),
+        var(--bg);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    button { font: inherit; }
+    .app { width: min(1120px, 100%); margin: 0 auto; padding: 22px 22px 42px; }
+    .topbar { display:flex; align-items:center; justify-content:space-between; gap:16px; margin-bottom:22px; }
+    .brand { display:flex; align-items:center; gap:12px; min-width:0; }
+    .brand-mark { width:45px; height:45px; border-radius:15px; display:grid; place-items:center; background:linear-gradient(145deg,#b3f3c9,#69bba1); color:#0e2725; font-size:25px; box-shadow:0 8px 24px rgba(115,209,167,.18); }
+    .brand h1 { font-size:19px; line-height:1; margin:0 0 5px; letter-spacing:.075em; font-weight:900; }
+    .brand p { margin:0; color:var(--muted); font-size:11px; letter-spacing:.11em; text-transform:uppercase; }
+    .top-note { color:#b5c8c8; font-size:12px; padding:9px 12px; border:1px solid var(--line); background:rgba(255,255,255,.025); border-radius:999px; white-space:nowrap; }
+    .stats { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-bottom:16px; }
+    .stat { display:flex; align-items:center; gap:12px; padding:14px 16px; border:1px solid var(--line); border-radius:17px; background:rgba(20,36,45,.8); box-shadow:var(--shadow); min-width:0; }
+    .stat-icon { flex:0 0 38px; width:38px; height:38px; display:grid; place-items:center; border-radius:12px; background:rgba(255,255,255,.055); font-size:19px; }
+    .stat-label { color:var(--muted); font-size:11px; margin-bottom:3px; }
+    .stat-value { font-size:20px; font-weight:850; letter-spacing:-.03em; white-space:nowrap; }
+    .stat-value small { color:var(--muted); font-size:11px; font-weight:600; letter-spacing:0; }
+    .game-panel, .panel { border:1px solid var(--line); background:linear-gradient(180deg,rgba(23,42,52,.96),rgba(17,32,40,.98)); border-radius:22px; box-shadow:var(--shadow); overflow:hidden; }
+    .game-heading { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:17px 19px 13px; }
+    .eyebrow { color:var(--mint); font-weight:800; font-size:10px; text-transform:uppercase; letter-spacing:.15em; }
+    .game-heading h2 { margin:4px 0 0; font-size:18px; letter-spacing:-.02em; }
+    .location-tag { color:#c8d9d4; font-size:11px; border:1px solid rgba(167,239,195,.2); background:rgba(167,239,195,.07); padding:7px 10px; border-radius:999px; white-space:nowrap; }
+    .scene-wrap { padding:0 13px; }
+    .scene { position:relative; width:100%; overflow:hidden; border-radius:17px; background:#b9daca; min-height:260px; }
+    .scene svg { width:100%; height:auto; display:block; min-height:260px; }
+    .scene::after { content:""; position:absolute; inset:auto 0 0; height:35%; background:linear-gradient(transparent,rgba(9,35,39,.2)); pointer-events:none; }
+    #head { transform-box:view-box; transform-origin:516px 226px; transition:transform .2s cubic-bezier(.22,.72,.25,1); }
+    #neck-shape { fill:url(#skin); stroke:#a96753; stroke-width:2; stroke-linejoin:round; transition:d .2s cubic-bezier(.22,.72,.25,1); }
+    #torso-rig { transform-box:view-box; transform-origin:516px 300px; transition:transform .22s cubic-bezier(.22,.72,.25,1); }
+    #head-shine { opacity:.78; }
+    #casting-arm { transform-box:view-box; transform-origin:0 0; }
+    #tongue-rig { opacity:0; transform-box:view-box; transform-origin:520px 220px; pointer-events:none; }
+    .scene.celebrating #tongue-rig { animation:tongueCelebration 1.2s ease-in-out both; }
+    @keyframes tongueCelebration {
+      0% { opacity:0; transform:scaleY(.05) rotate(0deg); }
+      10% { opacity:1; transform:scaleY(1) rotate(0deg); }
+      22% { opacity:1; transform:scaleY(1) rotate(19deg) skewX(7deg); }
+      34% { opacity:1; transform:scaleY(1) rotate(-20deg) skewX(-9deg); }
+      46% { opacity:1; transform:scaleY(1) rotate(17deg) skewX(8deg); }
+      58% { opacity:1; transform:scaleY(1) rotate(-16deg) skewX(-7deg); }
+      70% { opacity:1; transform:scaleY(1) rotate(12deg) skewX(5deg); }
+      83% { opacity:1; transform:scaleY(1) rotate(-7deg); }
+      100% { opacity:0; transform:scaleY(.04) rotate(0deg); }
+    }
+    /* Особый приз за трофей 10+ кг: рыбак делает полный кувырок. */
+    #fisherman { transform-box:view-box; transform-origin:68% 78.3%; }
+    .scene.big-catch #fisherman { animation:fishermanSomersault 1.95s cubic-bezier(.22,.72,.2,1) both; }
+    @keyframes fishermanSomersault {
+      0%   { transform:translate(0,0) rotate(0deg) scale(1,1); }
+      12%  { transform:translate(0,5px) rotate(-13deg) scale(.94,1.06); }
+      38%  { transform:translate(0,-91px) rotate(145deg) scale(1,1); }
+      63%  { transform:translate(0,-91px) rotate(275deg) scale(1,1); }
+      84%  { transform:translate(0,-22px) rotate(345deg) scale(.98,1.03); }
+      100% { transform:translate(0,0) rotate(360deg) scale(1,1); }
+    }
+    .scene.big-catch #tongue-rig { animation:none; opacity:0; }
+    #mouth-fireworks { opacity:0; pointer-events:none; }
+    .scene.big-catch #mouth-fireworks { opacity:1; }
+    .mouth-spark { opacity:0; transform-box:view-box; transform-origin:68.4% 60%; }
+    .scene.big-catch .mouth-spark { animation:mouthSparkBurst .92s cubic-bezier(.12,.72,.24,1) both; }
+    .scene.big-catch .mouth-spark.delay-1 { animation-delay:.28s; }
+    .scene.big-catch .mouth-spark.delay-2 { animation-delay:.56s; }
+    @keyframes mouthSparkBurst {
+      0% { opacity:0; transform:translate(0,0) scale(.12) rotate(0deg); }
+      16% { opacity:1; transform:translate(0,0) scale(1.05) rotate(15deg); }
+      100% { opacity:0; transform:translate(var(--spark-x),var(--spark-y)) scale(.38) rotate(var(--spark-spin)); }
+    }
+    #fisherman-shadow { transform-box:fill-box; transform-origin:center; }
+    .scene.big-catch #fisherman-shadow { animation:shadowHop 1.95s ease-in-out both; }
+    @keyframes shadowHop {
+      0%,100% { opacity:.24; transform:scale(1); }
+      38%,63% { opacity:.12; transform:scale(.62); }
+    }
+    #fishing-line { fill:none; stroke:#fff9df; stroke-width:1.8; stroke-linecap:round; opacity:0; transition:opacity .25s ease; }
+    #bobber-position { transition:transform .22s ease-out; }
+    #fish-pop { transition:opacity .32s ease, transform .22s cubic-bezier(.2,.75,.25,1); }
+    #bobber-position { transform-box:view-box; transform-origin:0 0; }
+    .scene.is-waiting #bobber-position { animation:floatBobber 1.1s ease-in-out infinite; }
+    .scene.is-bite #bobber-position { animation:biteBobber .22s ease-in-out infinite alternate; }
+    @keyframes floatBobber { 0%,100% { translate:0 0; } 50% { translate:0 4px; } }
+    @keyframes biteBobber { from { translate:0 -1px; } to { translate:0 5px; } }
+    .scene.is-casting .scene-bubble { animation:bubbleFlash .55s ease; }
+    @keyframes bubbleFlash { 0% { transform:scale(.94); } 55% { transform:scale(1.05); } 100% { transform:scale(1); } }
+    #neck-meter-wrap { padding:8px 19px 1px; }
+    .neck-meter-head { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:7px; color:#b8cbca; font-size:10px; font-weight:750; letter-spacing:.04em; text-transform:uppercase; }
+    #neck-meter-label { color:#b7f1cf; font-size:10px; font-weight:900; }
+    .neck-meter-track { height:8px; overflow:hidden; background:rgba(255,255,255,.09); border-radius:999px; box-shadow:inset 0 1px 3px rgba(0,0,0,.24); }
+    #neck-meter-fill { width:0%; height:100%; border-radius:inherit; background:linear-gradient(90deg,#61d69a,#a8e56c); box-shadow:0 0 12px rgba(97,214,154,.25); transition:width .28s ease-out,background .28s ease,box-shadow .28s ease; }
+    #neck-meter-fill.strained { background:linear-gradient(90deg,#d9e36b,#ffc35c); box-shadow:0 0 13px rgba(255,195,92,.42); }
+    #neck-meter-fill.danger { background:linear-gradient(90deg,#ffb34e,#ff754d); box-shadow:0 0 15px rgba(255,117,77,.55); }
+    #neck-meter-fill.critical { background:linear-gradient(90deg,#ff795f,#ff3e68); box-shadow:0 0 19px rgba(255,62,104,.8); }
+    .action-row { display:flex; gap:10px; padding:13px 19px 19px; }
+    .main-btn { flex:1; min-height:56px; border:1px solid rgba(255,255,255,.14); border-radius:15px; color:#092b35; font-weight:950; font-size:14px; letter-spacing:.045em; background:linear-gradient(135deg,#83e6dc,#46bdd0); box-shadow:0 8px 24px rgba(70,189,208,.22), inset 0 1px rgba(255,255,255,.4); cursor:pointer; transition:transform .15s,filter .15s,opacity .15s,box-shadow .15s; }
+    .main-btn:hover:not(:disabled) { filter:brightness(1.08); transform:translateY(-2px); }
+    .main-btn:active:not(:disabled) { transform:translateY(1px) scale(.99); }
+    .main-btn:disabled { cursor:wait; opacity:1; }
+    .main-btn.state-cast { color:#082b43; background:linear-gradient(135deg,#8de8ff,#48b5f2 58%,#378fe1); box-shadow:0 0 0 1px rgba(120,218,255,.3),0 8px 25px rgba(52,163,239,.28),inset 0 1px rgba(255,255,255,.55); }
+    .main-btn.state-waiting { color:#49300b; background:linear-gradient(135deg,#ffe49a,#ffbd55); box-shadow:0 0 0 1px rgba(255,222,145,.35),0 0 18px rgba(255,190,79,.24); }
+    .main-btn.state-bite { color:#37120b; background:linear-gradient(135deg,#fff27d 0%,#ffb13e 42%,#ff704e 100%); border-color:rgba(255,245,166,.8); box-shadow:0 0 0 2px rgba(255,191,67,.28),0 0 14px 5px rgba(255,143,50,.48),0 0 34px 10px rgba(255,83,61,.25),inset 0 1px 0 rgba(255,255,255,.82); animation:biteGlow .72s ease-in-out infinite alternate; text-shadow:0 1px rgba(255,255,255,.35); }
+    .main-btn.state-reeling { color:#f5fbff; background:linear-gradient(110deg,#8b71f4,#536eea 48%,#35b9cf); box-shadow:0 0 0 1px rgba(151,133,255,.45),0 0 22px rgba(105,111,255,.48),inset 0 1px rgba(255,255,255,.4); }
+    .main-btn.state-next { color:#073526; background:linear-gradient(135deg,#a8f4bd,#47d89e); box-shadow:0 0 0 1px rgba(157,255,200,.35),0 0 22px rgba(71,216,158,.3),inset 0 1px rgba(255,255,255,.55); }
+    @keyframes biteGlow { from { transform:scale(1); filter:saturate(1); box-shadow:0 0 0 2px rgba(255,191,67,.28),0 0 12px 4px rgba(255,143,50,.42),0 0 25px 8px rgba(255,83,61,.2),inset 0 1px 0 rgba(255,255,255,.82); } to { transform:scale(1.018); filter:saturate(1.22) brightness(1.08); box-shadow:0 0 0 3px rgba(255,225,102,.4),0 0 21px 8px rgba(255,143,50,.62),0 0 42px 14px rgba(255,83,61,.32),inset 0 1px 0 rgba(255,255,255,.9); } }
+    .main-btn.state-waiting:disabled, .main-btn.state-reeling:disabled { opacity:1; }
+    .main-btn.state-waiting:disabled { animation:waitGlow 1.6s ease-in-out infinite alternate; }
+    @keyframes waitGlow { to { box-shadow:0 0 0 1px rgba(255,222,145,.55),0 0 24px rgba(255,190,79,.4); } }
+    .fight-console { margin:8px 19px 2px; padding:13px; border:1px solid rgba(143,194,207,.2); border-radius:16px; background:linear-gradient(145deg,rgba(23,47,58,.96),rgba(17,35,44,.96)); box-shadow:inset 0 1px rgba(255,255,255,.035),0 10px 24px rgba(0,0,0,.12); }
+    .fight-console[hidden] { display:none !important; }
+    .fight-heading { display:flex; align-items:flex-start; justify-content:space-between; gap:10px; margin-bottom:11px; }
+    .fight-heading small { display:block; color:#89aab2; font-size:9px; font-weight:900; letter-spacing:.12em; text-transform:uppercase; margin-bottom:3px; }
+    .fight-heading strong { display:block; color:#f2fbf8; font-size:14px; }
+    .fight-style { max-width:55%; padding:6px 9px; border-radius:999px; background:rgba(132,177,255,.1); border:1px solid rgba(132,177,255,.2); color:#bcd3ff; font-size:9px; line-height:1.25; text-align:right; font-weight:800; }
+    .fight-metric { margin:9px 0 0; }
+    .fight-metric-head { display:flex; justify-content:space-between; align-items:center; gap:8px; color:#a9c1c3; font-size:9px; font-weight:850; letter-spacing:.06em; text-transform:uppercase; margin-bottom:6px; }
+    .fight-metric-head strong { color:#f1faf6; font-size:10px; font-variant-numeric:tabular-nums; letter-spacing:0; }
+    .fight-track { position:relative; height:10px; overflow:hidden; border-radius:999px; background:rgba(255,255,255,.085); box-shadow:inset 0 1px 3px rgba(0,0,0,.3); }
+    .fight-fill { height:100%; width:0; border-radius:inherit; transition:width .24s ease-out,background .24s ease,box-shadow .24s ease; }
+    #fight-progress-fill { background:linear-gradient(90deg,#4ccea1,#a6ed8b); box-shadow:0 0 12px rgba(93,220,163,.25); }
+    #fight-tension-track { background:linear-gradient(90deg,rgba(255,105,95,.5) 0%,rgba(255,191,91,.38) 24%,rgba(92,209,155,.34) 42%,rgba(92,209,155,.34) 70%,rgba(255,174,78,.4) 84%,rgba(255,91,92,.5) 100%),rgba(255,255,255,.07); }
+    #fight-tension-fill { background:linear-gradient(90deg,#60d7b0,#7de1a2); box-shadow:0 0 13px rgba(91,220,167,.3); }
+    #fight-tension-fill.high { background:linear-gradient(90deg,#ffc45e,#ff8057); box-shadow:0 0 13px rgba(255,133,81,.48); }
+    #fight-tension-fill.critical { background:linear-gradient(90deg,#ff8a61,#ff456b); box-shadow:0 0 16px rgba(255,64,100,.65); }
+    .fight-advice { min-height:32px; display:flex; align-items:center; gap:7px; padding:8px 10px; margin-top:10px; border-radius:10px; background:rgba(167,239,195,.075); border:1px solid rgba(167,239,195,.12); color:#bdebd2; font-size:10px; line-height:1.35; font-weight:750; }
+    .fight-advice.warning { color:#ffe09b; background:rgba(255,190,84,.09); border-color:rgba(255,190,84,.24); }
+    .fight-advice.danger { color:#ffb1a1; background:rgba(255,91,83,.1); border-color:rgba(255,91,83,.28); animation:advicePulse 1.15s ease-in-out infinite alternate; }
+    @keyframes advicePulse { to { box-shadow:0 0 13px rgba(255,89,82,.18); } }
+    .gear-loads { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; margin-top:9px; }
+    .gear-load { min-width:0; padding:7px 8px; border-radius:9px; background:rgba(255,255,255,.035); border:1px solid rgba(255,255,255,.07); }
+    .gear-load span { display:block; color:#8da8ad; font-size:8px; letter-spacing:.08em; font-weight:900; text-transform:uppercase; margin-bottom:3px; }
+    .gear-load strong { display:block; color:#dff7e9; font-size:10px; white-space:nowrap; font-variant-numeric:tabular-nums; }
+    .gear-load.warning { border-color:rgba(255,190,84,.32); background:rgba(255,190,84,.06); }
+    .gear-load.warning strong { color:#ffdd98; }
+    .gear-load.danger { border-color:rgba(255,91,83,.42); background:rgba(255,91,83,.08); }
+    .gear-load.danger strong { color:#ffad9e; }
+    .fight-buttons { display:grid; grid-template-columns:1fr; gap:9px; margin-top:11px; }
+    .gear-loads { display:none !important; }
+    .fight-simple-action { width:100%; min-height:58px; border:1px solid rgba(255,255,255,.22); border-radius:14px; color:#073323; font-size:14px; font-weight:1000; letter-spacing:.025em; cursor:pointer; background:linear-gradient(135deg,#a8f3c5,#35c98d); box-shadow:0 0 0 1px rgba(141,244,184,.24),0 7px 22px rgba(54,199,143,.22),inset 0 1px rgba(255,255,255,.65); transition:transform .12s,filter .12s,background .15s,box-shadow .15s; }
+    .fight-simple-action:active { transform:scale(.985); filter:brightness(1.12); }
+    .fight-simple-action.react { color:#3b2506; background:linear-gradient(135deg,#ffe28a,#ff9e43); box-shadow:0 0 0 1px rgba(255,203,104,.45),0 0 22px rgba(255,166,63,.38); animation:advicePulse 1.15s ease-in-out infinite alternate; }
+    .fight-hold { min-height:56px; border:1px solid rgba(255,255,255,.16); border-radius:13px; color:#092b35; font-size:12px; font-weight:950; letter-spacing:.035em; cursor:pointer; touch-action:none; user-select:none; -webkit-user-select:none; transition:transform .1s,filter .1s,box-shadow .1s; }
+    .fight-hold:active, .fight-hold.pressed { transform:translateY(1px) scale(.985); filter:brightness(1.12); }
+    #pull-btn { background:linear-gradient(135deg,#a4f0c2,#45c995); box-shadow:0 0 0 1px rgba(141,244,184,.24),0 7px 20px rgba(54,199,143,.2),inset 0 1px rgba(255,255,255,.62); }
+    #slack-btn { color:#f4faff; background:linear-gradient(135deg,#7399db,#506fc0); box-shadow:0 0 0 1px rgba(151,187,255,.2),0 7px 18px rgba(77,116,194,.18),inset 0 1px rgba(255,255,255,.3); }
+    .fight-hint { color:#7f9ba2; font-size:9px; line-height:1.35; text-align:center; margin-top:8px; }
+    .scene.fish-surging #bobber-position { animation:biteBobber .28s ease-in-out infinite alternate; }
+    .scene.fish-warning #bobber-position { animation:biteBobber .72s ease-in-out infinite alternate; }
+    .scene.fish-surging .scene-bubble { background:rgba(99,25,30,.82); border-color:rgba(255,164,136,.7); }
+    @media (max-width:760px) {
+      .fight-console { margin:7px 14px 1px; padding:11px; }
+      .fight-hold { min-height:54px; font-size:11px; }
+      .gear-load { padding:6px 6px; }
+      .gear-load strong { font-size:9px; }
+    }
+    @media (max-width:390px) {
+      .fight-heading strong { font-size:12px; }
+      .fight-style { font-size:8px; }
+      .fight-buttons { grid-template-columns:1fr 1fr; gap:7px; }
+      .fight-hold { min-height:52px; padding:0 5px; }
+    }
+    .water-ripple { animation:ripple 3.4s ease-in-out infinite; transform-origin:center; }
+    .water-ripple.delay { animation-delay:1.5s; }
+    .bobber { transform-box:fill-box; transform-origin:center; animation:bob 1.7s ease-in-out infinite; }
+    @keyframes ripple { 0%,100% { opacity:.2; transform:scaleX(.88); } 50% { opacity:.55; transform:scaleX(1.12); } }
+    @keyframes bob { 0%,100% { transform:translateY(0); } 50% { transform:translateY(5px); } }
+    .scene-bubble { position:absolute; top:13px; left:14px; padding:8px 11px; border:1px solid rgba(255,255,255,.45); background:rgba(12,35,41,.65); color:white; backdrop-filter:blur(7px); border-radius:12px; font-size:11px; font-weight:750; z-index:2; }
+    .fish-pop { position:absolute; left:24%; top:43%; font-size:clamp(34px,6vw,58px); opacity:0; transform:translateY(15px) rotate(-12deg) scale(.7); transition:all .35s ease; z-index:3; filter:drop-shadow(0 8px 5px rgba(0,0,0,.2)); pointer-events:none; }
+    .fish-pop.show { opacity:1; transform:translateY(-8px) rotate(7deg) scale(1); }
+    .scene-status { padding:13px 19px 4px; display:flex; align-items:center; justify-content:space-between; gap:12px; }
+    .status-copy { min-width:0; }
+    .status-title { font-weight:800; font-size:15px; margin-bottom:3px; }
+    .status-sub { color:var(--muted); font-size:12px; line-height:1.4; }
+    .status-pill { flex:0 0 auto; color:#d5e5dd; font-size:10px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; padding:7px 10px; border-radius:999px; background:rgba(255,255,255,.06); border:1px solid var(--line); }
+    .status-pill.bite { color:#24150f; background:var(--gold); border-color:transparent; animation:pulse .8s ease-in-out infinite alternate; }
+    @keyframes pulse { from { transform:scale(1); } to { transform:scale(1.05); } }
+
+    .secondary-btn { border:1px solid var(--line); background:rgba(255,255,255,.035); color:#c3d5d4; border-radius:15px; padding:0 17px; font-size:12px; font-weight:750; cursor:pointer; }
+    .lower-grid { display:grid; grid-template-columns:1.2fr .8fr; gap:14px; margin-top:14px; align-items:start; }
+    .panel-head { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:17px 18px 12px; }
+    .panel-head h3 { margin:0; font-size:15px; }
+    .panel-head span { color:var(--muted); font-size:11px; }
+    .upgrades { display:grid; grid-template-columns:repeat(3,1fr); gap:9px; padding:0 13px 14px; }
+    .upgrade { border:1px solid var(--line); border-radius:15px; background:rgba(255,255,255,.025); padding:12px 11px; min-width:0; }
+    .upgrade-top { display:flex; align-items:center; justify-content:space-between; gap:6px; margin-bottom:9px; }
+    .upgrade-icon { font-size:23px; }
+    .upgrade-meta { display:flex; align-items:center; justify-content:flex-end; gap:4px; min-width:0; }
+    .level { color:var(--mint); background:rgba(167,239,195,.1); border-radius:7px; padding:4px 6px; font-size:10px; font-weight:850; white-space:nowrap; }
+    .upgrade-capacity { color:#e7f5ff; background:rgba(119,184,220,.13); border:1px solid rgba(140,200,235,.16); border-radius:7px; padding:4px 6px; font-size:10px; font-weight:900; white-space:nowrap; font-variant-numeric:tabular-nums; }
+    .upgrade h4 { font-size:12px; margin:0 0 5px; }
+    .upgrade p { color:var(--muted); font-size:10px; line-height:1.4; min-height:29px; margin:0 0 10px; }
+    .buy-btn { width:100%; display:flex; align-items:center; justify-content:center; gap:5px; padding:9px 6px; border:1px solid rgba(167,239,195,.22); border-radius:10px; background:rgba(167,239,195,.09); color:var(--mint); font-size:10px; font-weight:850; cursor:pointer; font-variant-numeric:tabular-nums; }
+    .coin-icon { width:13px; height:13px; flex:0 0 13px; display:block; filter:drop-shadow(0 1px 2px rgba(0,0,0,.25)); }
+    .stat-icon .stat-coin-icon { width:21px; height:21px; flex:0 0 21px; filter:drop-shadow(0 2px 3px rgba(0,0,0,.28)); }
+    .buy-btn:disabled { opacity:.38; cursor:not-allowed; }
+    .collection-content { padding:0 16px 15px; }
+    .collection-summary { display:flex; gap:8px; margin-bottom:11px; }
+    .mini-stat { flex:1; padding:10px; border-radius:12px; background:rgba(255,255,255,.035); }
+    .mini-stat strong { display:block; font-size:17px; }
+    .mini-stat span { display:block; color:var(--muted); font-size:10px; margin-top:2px; }
+    .catch-list { display:flex; flex-direction:column; gap:7px; }
+    .catch-row { display:flex; align-items:center; gap:9px; padding:8px 9px; border-radius:11px; background:rgba(255,255,255,.026); }
+    .catch-emoji { font-size:21px; width:29px; text-align:center; }
+    .catch-name { font-size:11px; font-weight:800; flex:1; }
+    .catch-meta { color:var(--muted); font-size:10px; text-align:right; }
+    .empty { color:var(--muted); text-align:center; padding:17px 8px; font-size:11px; line-height:1.5; border:1px dashed var(--line); border-radius:12px; }
+    .footer-note { color:#71878e; text-align:center; font-size:10px; line-height:1.5; margin:16px 4px 0; }
+    .toast { position:fixed; z-index:10; left:50%; bottom:22px; transform:translate(-50%,18px); opacity:0; pointer-events:none; color:#102820; background:#c1f3d0; padding:11px 16px; border-radius:12px; font-size:12px; font-weight:850; box-shadow:0 12px 35px rgba(0,0,0,.3); transition:all .25s ease; max-width:calc(100vw - 28px); text-align:center; }
+    .toast.show { opacity:1; transform:translate(-50%,0); }
+    .modal-backdrop { position:fixed; inset:0; z-index:20; display:none; align-items:center; justify-content:center; padding:18px; background:rgba(3,10,14,.72); backdrop-filter:blur(6px); }
+    .modal-backdrop.show { display:flex; }
+    .result-card { width:min(390px,100%); text-align:center; border:1px solid rgba(255,255,255,.14); border-radius:23px; padding:22px; background:linear-gradient(180deg,#1d3740,#12242c); box-shadow:0 24px 80px rgba(0,0,0,.45); animation:pop .25s ease-out; }
+    @keyframes pop { from { opacity:0; transform:translateY(12px) scale(.96); } to { opacity:1; transform:none; } }
+    .result-kicker { color:var(--mint); font-size:10px; font-weight:900; letter-spacing:.16em; text-transform:uppercase; }
+    .result-fish { font-size:66px; margin:8px 0 3px; filter:drop-shadow(0 8px 8px rgba(0,0,0,.2)); }
+    .result-card h2 { margin:0 0 6px; font-size:22px; }
+    .rarity { display:inline-block; padding:5px 9px; border-radius:999px; font-size:10px; font-weight:900; letter-spacing:.08em; text-transform:uppercase; background:rgba(255,255,255,.08); color:#d8e6e1; }
+    .rarity.legendary { background:rgba(255,212,124,.15); color:var(--gold); }
+    .result-weight { margin:17px 0 4px; font-size:35px; letter-spacing:-.05em; font-weight:950; }
+    .result-weight small { font-size:13px; color:var(--muted); letter-spacing:0; }
+    .result-reward { color:var(--mint); font-weight:850; font-size:13px; margin-bottom:17px; }
+    .result-close { width:100%; min-height:47px; }
+    .modal-desc { color:var(--muted); font-size:11px; line-height:1.45; margin:-8px 0 16px; }
+    @media (max-width:760px) {
+      .app { padding:15px 13px 28px; }
+      .topbar { margin-bottom:15px; }
+      .top-note { display:none; }
+      .stats { gap:7px; }
+      .stat { padding:10px 9px; gap:8px; border-radius:14px; }
+      .stat-icon { width:30px; height:30px; flex-basis:30px; font-size:16px; border-radius:9px; }
+      .stat-label { font-size:9px; }
+      .stat-value { font-size:16px; }
+      .game-heading { padding:14px 14px 11px; }
+      .game-heading h2 { font-size:16px; }
+      .scene-wrap { padding:0 8px; }
+      .scene { min-height:190px; }
+      .scene svg { min-height:190px; }
+      .scene-status { padding:12px 14px 3px; }
+      .status-title { font-size:13px; }
+      .status-sub { font-size:11px; }
+      #neck-meter-wrap { padding:7px 14px 1px; }
+      .action-row { padding:12px 14px 14px; }
+      .main-btn { min-height:54px; }
+      .lower-grid { grid-template-columns:1fr; gap:11px; margin-top:11px; }
+      .upgrades { gap:7px; padding:0 10px 11px; }
+      .upgrade { padding:10px 8px; }
+      .upgrade-meta { gap:3px; }
+      .level, .upgrade-capacity { padding:4px 5px; font-size:9px; }
+      .upgrade h4 { font-size:11px; }
+      .upgrade p { font-size:9px; min-height:38px; }
+      .buy-btn { font-size:9px; }
+    }
+    @media (max-width:390px) {
+      .brand h1 { font-size:16px; }
+      .brand-mark { width:39px; height:39px; }
+      .stat { display:block; }
+      .stat-icon { display:none; }
+      .stat-value { font-size:15px; }
+      .location-tag { font-size:9px; }
+    }
+    #sound-btn{display:block;cursor:pointer;font:inherit;font-size:12px;color:#b5c8c8}
+  .loc-btn{cursor:pointer;font:inherit;font-size:11px;color:#c8d9d4}
+  .catch-list{max-height:340px;overflow:auto}
+  .catch-row.locked{opacity:.65}.catch-row.locked .catch-emoji{filter:brightness(0) opacity(.45)}
+  #share-result{margin-top:8px;background:linear-gradient(135deg,#8b71f4,#536eea);color:#fff}
+  .menubar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 14px}
+  .menubar button{cursor:pointer;font:inherit;font-weight:800;font-size:13px;color:#eaf6f0;border:1px solid var(--line);background:linear-gradient(135deg,#1d3a46,#17303a);padding:10px 14px;border-radius:14px}
+  .menubar button:hover{filter:brightness(1.2)}
+  #combo{margin-left:auto;font-weight:900;font-size:13px;color:#ffd47c}
+  #menu-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 12px}
+  #menu-tabs button{cursor:pointer;font:inherit;font-size:12px;font-weight:800;border-radius:999px;border:1px solid var(--line);background:#14242d;color:#cfe;padding:7px 11px}
+  #menu-tabs button.on{background:linear-gradient(135deg,#83e6dc,#46bdd0);color:#062}
+  .mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;text-align:center}
+  .mc{display:flex;flex-direction:column;gap:5px;align-items:center;padding:12px 8px;border-radius:16px;border:1px solid var(--line);background:linear-gradient(160deg,#1c3541,#14242d);animation:cardPop .45s both}
+  .mc.closed{background:repeating-linear-gradient(45deg,#1a2830,#1a2830 8px,#213640 8px,#213640 16px);border-style:dashed}
+  .mc.on{border-color:#a7efc3;box-shadow:0 0 18px rgba(167,239,195,.3)}
+  .mc-e{font-size:34px}.mc small{color:var(--muted);font-size:10px;min-height:26px}
+  .mc button{cursor:pointer;font:inherit;font-weight:800;font-size:11px;border:0;border-radius:10px;padding:7px 10px;background:linear-gradient(135deg,#ffe49a,#ffbd55);color:#442}
+  .mc button:disabled{background:#2a4a40;color:#a7efc3;cursor:default}
+  @keyframes cardPop{from{opacity:0;transform:translateY(18px) rotateY(90deg) scale(.8)}to{opacity:1;transform:none}}
+  #menu-body h4{margin:12px 0 8px;text-align:left;color:var(--mint);font-size:12px;letter-spacing:.1em;text-transform:uppercase}
+  .lb-row{padding:9px 11px;margin-bottom:6px;border-radius:12px;background:rgba(255,255,255,.05);font-size:13px;text-align:left}
+  #nick{font:inherit;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:#0c171e;color:#fff;margin-right:6px}
+  .rarity.common{background:linear-gradient(135deg,#eceff1,#90a4ae)!important;color:#263238!important}
+  .rarity.uncommon{background:linear-gradient(135deg,#b9f6ca,#00c853)!important;color:#05381b!important;box-shadow:0 0 12px #00c85388}
+  .rarity.rare{background:linear-gradient(135deg,#82b1ff,#2962ff)!important;color:#fff!important;box-shadow:0 0 14px #2962ffaa}
+  .rarity.epic{background:linear-gradient(135deg,#ea80fc,#aa00ff)!important;color:#fff!important;box-shadow:0 0 16px #aa00ffbb}
+  .rarity.legendary{background:linear-gradient(110deg,#ffd54f,#ff6f00,#ffd54f,#fff59d);background-size:250% 100%!important;color:#3e1f00!important;box-shadow:0 0 22px #ffb300;animation:shim 1.6s linear infinite}
+  @keyframes shim{to{background-position:-250% 0}}
+  #result-modal[data-t=rare] .result-card{box-shadow:0 0 50px #2962ff88}
+  #result-modal[data-t=epic] .result-card{box-shadow:0 0 60px #aa00ffaa}
+  #result-modal[data-t=legendary] .result-card{box-shadow:0 0 80px #ffb300cc}
+  .catch-row.t-uncommon{border-left:3px solid #00c853}.catch-row.t-rare{border-left:3px solid #2962ff}.catch-row.t-epic{border-left:3px solid #aa00ff}.catch-row.t-legendary{border-left:3px solid #ffb300}
+  .cloud{animation:drift 70s linear infinite}.cloud.c2{animation-duration:105s;animation-delay:-40s}.cloud.c1{animation-delay:-20s}
+  @keyframes drift{from{transform:translateX(-120px)}to{transform:translateX(900px)}}
+  .bird{animation:flyb 24s linear infinite}.bird.b2{animation-duration:31s;animation-delay:-12s}.bird path{transform-box:fill-box;transform-origin:center;animation:flap .45s ease-in-out infinite alternate}
+  @keyframes flyb{0%{transform:translate(-40px,70px)}50%{transform:translate(380px,42px)}100%{transform:translate(800px,76px)}}
+  @keyframes flap{to{transform:scaleY(.35)}}
+  .sun-glow{transform-box:fill-box;transform-origin:center;animation:pulse 5s ease-in-out infinite}@keyframes pulse{50%{transform:scale(1.15);opacity:.7}}
+  .sway{transform-box:fill-box;transform-origin:50% 100%;animation:sway 3.4s ease-in-out infinite alternate}@keyframes sway{from{transform:rotate(-1.6deg)}to{transform:rotate(1.8deg)}}
+  .pine{transform-box:fill-box;transform-origin:50% 100%;animation:sway 4.6s ease-in-out infinite alternate;animation-delay:var(--d)}
+  .wave{animation:wave 5s ease-in-out infinite alternate}.wave.w2{animation-duration:6.5s;animation-direction:alternate-reverse}@keyframes wave{from{transform:translateX(-16px)}to{transform:translateX(16px)}}
+  .fish-shadow{animation:swim var(--t) linear infinite}
+  @keyframes swim{0%{transform:translate(-60px,var(--y)) scaleX(1)}49%{transform:translate(340px,var(--y)) scaleX(1)}50%{transform:translate(340px,var(--y)) scaleX(-1)}99%{transform:translate(-60px,var(--y)) scaleX(-1)}100%{transform:translate(-60px,var(--y)) scaleX(1)}}
+  .lily{animation:bob 3.2s ease-in-out infinite alternate}@keyframes bob{to{transform:translateY(3px)}}
+  .spark circle{animation:twinkle 2.4s ease-in-out infinite}.spark circle:nth-child(2n){animation-delay:-1.1s}.spark circle:nth-child(3n){animation-delay:-.5s}
+  .fly circle{animation:twinkle 2.2s ease-in-out infinite,hov 4s ease-in-out infinite alternate}.fly circle:nth-child(2){animation-delay:-1s}
+  @keyframes twinkle{0%,100%{opacity:.1}50%{opacity:1}}@keyframes hov{to{transform:translate(8px,-10px)}}
+  .lamp{transform-box:fill-box;transform-origin:center;animation:flick 1.8s ease-in-out infinite}@keyframes flick{0%,100%{opacity:.45;transform:scale(1)}50%{opacity:.75;transform:scale(1.18)}}
+  .bucket-fish{transform-box:fill-box;transform-origin:20% 100%;animation:flop 2.6s ease-in-out infinite}@keyframes flop{0%,80%,100%{transform:rotate(0)}88%{transform:rotate(-14deg)}94%{transform:rotate(8deg)}}
+  .main-btn{position:relative;overflow:hidden}
+  .main-btn.state-cast::after,.main-btn.state-next::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 35%,rgba(255,255,255,.45) 50%,transparent 65%);transform:translateX(-120%);animation:shine 3.2s ease-in-out infinite;pointer-events:none}
+  @keyframes shine{60%,100%{transform:translateX(120%)}}
+  .modal-backdrop.show .result-card{animation:popIn .42s cubic-bezier(.2,.9,.3,1.25)}@keyframes popIn{from{opacity:0;transform:scale(.8) translateY(24px)}to{opacity:1;transform:none}}
+  .stat-value.bump,.bump{animation:bump .5s}@keyframes bump{40%{transform:scale(1.35);color:#ffe08a}}
+  .float-coin{position:absolute;left:50%;top:46%;z-index:6;font-weight:900;font-size:24px;color:#ffe08a;text-shadow:0 2px 8px #000b;pointer-events:none;animation:floatUp 1.5s ease-out forwards;display:flex;gap:5px;align-items:center}
+  @keyframes floatUp{from{opacity:0;transform:translate(-50%,10px) scale(.7)}15%{opacity:1;transform:translate(-50%,0) scale(1.15)}to{opacity:0;transform:translate(-50%,-70px) scale(1)}}
+  #menu-body .coin-icon,.up-card .coin-icon,#result-reward .coin-icon,.float-coin .coin-icon{width:1.15em;height:1.15em;vertical-align:-.2em;flex:none}
+  .rc-common{color:#b0bec5!important}.rc-uncommon{color:#3ddc84!important}.rc-rare{color:#5aa2ff!important}.rc-epic{color:#c46bff!important}.rc-legendary{color:#ffc83d!important;text-shadow:0 0 8px #ffb30088}
+  .catch-meta[class*=rc-]{font-weight:800}
+  .mc button.poor{opacity:.55;filter:grayscale(.5)}.mc:hover{transform:translateY(-3px);transition:transform .2s}
+  #upgrades{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+  .up-card{display:flex;flex-direction:column;gap:9px;padding:15px;border-radius:18px;border:1px solid rgba(167,239,195,.16);background:linear-gradient(165deg,#1f3d49,#14262f);box-shadow:0 10px 26px rgba(0,0,0,.22);transition:transform .2s,box-shadow .2s}
+  .up-card:hover{transform:translateY(-4px);box-shadow:0 16px 34px rgba(0,0,0,.32)}
+  .up-top{display:flex;gap:11px;align-items:center}.up-top h4{margin:0 0 4px;font-size:16px}
+  .up-ico{width:50px;height:50px;border-radius:15px;display:grid;place-items:center;font-size:28px;background:linear-gradient(145deg,#2d5666,#1a3540);box-shadow:inset 0 1px rgba(255,255,255,.12)}
+  .up-lv{font-size:10px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;padding:3px 8px;border-radius:999px;background:rgba(167,239,195,.14);color:var(--mint)}
+  .up-card p{margin:0;font-size:12px;line-height:1.4;color:var(--muted);flex:1}
+  .up-stat{display:flex;align-items:center;gap:8px;font-weight:800;font-size:14px}.up-stat i{color:var(--muted);font-style:normal}.up-stat b{color:#a8f4bd}
+  .up-bar{height:6px;border-radius:99px;background:rgba(255,255,255,.09);overflow:hidden}.up-bar div{height:100%;border-radius:inherit;background:linear-gradient(90deg,#ffd47c,#ff9f4d);transition:width .4s}
+  .up-buy{cursor:pointer;font:inherit;font-weight:900;font-size:14px;display:flex;gap:8px;align-items:center;justify-content:center;border:0;border-radius:13px;padding:12px;color:#4a2f06;background:linear-gradient(135deg,#ffe49a,#ffbd55);box-shadow:0 6px 16px rgba(255,189,85,.3),inset 0 1px rgba(255,255,255,.6);transition:transform .15s,filter .15s}
+  .up-buy:hover:not(:disabled){transform:translateY(-2px);filter:brightness(1.08)}.up-buy:disabled{cursor:not-allowed;color:#9ab0b6;background:#223943;box-shadow:none}
+  .up-buy .coin-icon{width:18px;height:18px}
+  .ic{width:1.15em;height:1.15em;vertical-align:-.22em;flex:none}
+  .mc-e .ic{width:42px;height:42px}
+  .ic.worm{overflow:visible}.ic.worm path:first-child,.ic.worm path:nth-child(2){transform-origin:center}
+  .menubar .ic,#menu-tabs .ic{margin-right:3px}
+  .mc button,.mc small,#result-reward,.up-buy{display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}
+  .mc small{flex-wrap:wrap;white-space:normal}
+  #menu-body .coin-icon,.mc .coin-icon,#result-reward .coin-icon{display:inline-block!important;width:1.15em;height:1.15em;flex:none;vertical-align:middle}
+  .lower-grid{grid-template-columns:1fr!important}
+  #upgrades{display:grid;grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(210px,1fr);overflow-x:auto;padding-bottom:4px}
+</style>
+</head>
+<body>
+  <main class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark">🎣</div>
+        <div><h1>ЛЫСЫЙ КЛЁВ</h1><p>рыбалка с последствиями</p></div>
+      </div>
+      <button class="top-note" id="sound-btn" type="button">🔊 Звук: вкл</button>
+    </header>
+
+    <section class="stats" aria-label="Статистика игрока">
+      <div class="stat"><div class="stat-icon" aria-hidden="true"><svg class="coin-icon stat-coin-icon" viewBox="0 0 16 16" focusable="false"><ellipse cx="8" cy="8" rx="6.1" ry="6.1" fill="#f7cb58" stroke="#b98125" stroke-width="1"/><ellipse cx="8" cy="8" rx="4.15" ry="4.15" fill="none" stroke="#fff0ad" stroke-width=".8"/><path d="M8 4.8v6.4M9.8 6.1c-.45-.55-1.05-.8-1.8-.8-1 0-1.7.48-1.7 1.25 0 1.85 3.4.85 3.4 2.45 0 .75-.7 1.3-1.75 1.3-.75 0-1.45-.28-1.95-.85" fill="none" stroke="#98651d" stroke-width=".8" stroke-linecap="round"/></svg></div><div><div class="stat-label">Монеты</div><div class="stat-value" id="coins">120</div></div></div>
+      <div class="stat"><div class="stat-icon">🏆</div><div><div class="stat-label">Рекордный улов</div><div class="stat-value"><span id="record">—</span> <small id="record-unit"></small></div></div></div>
+      <div class="stat"><div class="stat-icon">🐟</div><div><div class="stat-label">Всего поймано</div><div class="stat-value" id="total">0</div></div></div>
+    </section>
+
+    <nav class="menubar"><button data-open="maps">🗺 Карты</button><button data-open="baits"><svg class="ic worm" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18 Q6 8 10 16 T17 12 T21 7" fill="none" stroke="#c9566d" stroke-width="5" stroke-linecap="round"/><path d="M3 18 Q6 8 10 16 T17 12 T21 7" fill="none" stroke="#f08fa2" stroke-width="3.4" stroke-linecap="round"/><path d="M4.5 13.5l2 1M9 13l.6 2.4M13.5 15l-.2 2.2M18 10.2l1.7.9" stroke="#c9566d" stroke-width="1" stroke-linecap="round"/><circle cx="21.6" cy="6.6" r="1.1" fill="#3a1f26"/></svg> Наживка</button><button data-open="skins">👕 Скины</button><button data-open="lb">🏆 Лидеры</button><span id="combo"></span></nav>
+    <section class="game-panel">
+      <div class="game-heading">
+        <div><div class="eyebrow">Место рыбалки · № 01</div><h2 id="loc-name">Старый дедовский пруд</h2></div>
+        <button class="location-tag loc-btn" id="loc-btn" type="button">☀️ Спокойная погода</button>
+      </div>
+      <div class="scene-wrap">
+        <div class="scene">
+          <div class="scene-bubble" id="scene-bubble">Клёв сегодня обещает быть!</div>
+          <div class="fish-pop" id="fish-pop" aria-hidden="true">🐟</div>
+          <svg viewBox="0 0 760 360" role="img" aria-label="Лысый рыбак ловит рыбу у пруда">
+            <defs>
+              <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b9e8d7"/><stop offset="1" stop-color="#e4edcf"/></linearGradient>
+              <linearGradient id="water" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#61b9ae"/><stop offset="1" stop-color="#267b83"/></linearGradient>
+              <linearGradient id="shirt" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f3a05f"/><stop offset="1" stop-color="#c96d47"/></linearGradient>
+              <linearGradient id="skin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f2bd91"/><stop offset="1" stop-color="#d98c69"/></linearGradient>
+              <linearGradient id="scalp" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff1c8"/><stop offset=".55" stop-color="#e9b88e"/><stop offset="1" stop-color="#c77c61"/></linearGradient>
+            </defs>
+            <rect width="760" height="360" fill="url(#sky)"/>
+            <circle cx="93" cy="66" r="29" fill="#ffe5a1" opacity=".95"/>
+            <g fill="#f7fff0" opacity=".73"><ellipse cx="250" cy="73" rx="48" ry="14"/><ellipse cx="280" cy="67" rx="29" ry="18"/><ellipse cx="220" cy="68" rx="25" ry="13"/><ellipse cx="600" cy="45" rx="36" ry="10"/><ellipse cx="625" cy="39" rx="25" ry="15"/></g>
+            <path d="M0 174 Q95 120 195 157 Q280 91 390 154 Q490 106 610 154 Q694 119 760 158 L760 230 L0 230Z" fill="#8ebc91"/>
+            <path d="M0 194 Q130 154 244 187 Q365 139 485 183 Q620 146 760 188 L760 236 L0 236Z" fill="#5b9b7e"/>
+            <path d="M0 209 Q120 192 245 205 Q400 185 520 206 Q645 188 760 205 L760 360 L0 360Z" fill="url(#water)"/>
+            <g fill="none" stroke="#b4e7d4" stroke-width="3" opacity=".5"><path d="M15 242 Q72 234 125 242"/><path d="M185 270 Q250 260 316 270"/><path d="M60 311 Q122 303 188 311"/><path d="M322 232 Q365 224 414 232"/><path d="M575 273 Q635 264 692 273"/></g>
+            <g class="water-ripple" fill="none" stroke="#d3f0d9" stroke-width="2"><ellipse cx="260" cy="250" rx="34" ry="5"/><ellipse cx="260" cy="250" rx="21" ry="3"/></g>
+            <g class="water-ripple delay" fill="none" stroke="#d3f0d9" stroke-width="2"><ellipse cx="640" cy="225" rx="24" ry="4"/></g>
+            <defs><radialGradient id="sunG"><stop offset="0" stop-color="#fff6c4" stop-opacity=".9"/><stop offset="1" stop-color="#fff6c4" stop-opacity="0"/></radialGradient></defs>
+<circle class="sun-glow" cx="93" cy="66" r="95" fill="url(#sunG)"/>
+<g class="cloud c1" fill="#fff" opacity=".6"><ellipse cx="0" cy="40" rx="42" ry="12"/><ellipse cx="22" cy="33" rx="24" ry="14"/><ellipse cx="-22" cy="35" rx="20" ry="11"/></g>
+<g class="cloud c2" fill="#fff" opacity=".45"><ellipse cx="0" cy="95" rx="34" ry="10"/><ellipse cx="18" cy="89" rx="20" ry="11"/></g>
+<g class="bird b1"><path d="M0 0 Q6 -8 12 0 Q18 -8 24 0" fill="none" stroke="#3b5b52" stroke-width="2" stroke-linecap="round"/></g>
+<g class="bird b2"><path d="M0 0 Q5 -6 10 0 Q15 -6 20 0" fill="none" stroke="#3b5b52" stroke-width="1.8" stroke-linecap="round"/></g>
+<g fill="#3e7360" opacity=".92"><g class="pine" style="--d:0.0s"><path d="M40 176 L52 146 L64 176Z"/><path d="M43 160 L52 134 L61 160Z"/></g><g class="pine" style="--d:0.4s"><path d="M72 181 L84 151 L96 181Z"/><path d="M75 165 L84 139 L93 165Z"/></g><g class="pine" style="--d:0.8s"><path d="M310 160 L322 130 L334 160Z"/><path d="M313 144 L322 118 L331 144Z"/></g><g class="pine" style="--d:1.2000000000000002s"><path d="M338 153 L350 123 L362 153Z"/><path d="M341 137 L350 111 L359 137Z"/></g><g class="pine" style="--d:1.6s"><path d="M643 153 L655 123 L667 153Z"/><path d="M646 137 L655 111 L664 137Z"/></g><g class="pine" style="--d:2.0s"><path d="M676 160 L688 130 L700 160Z"/><path d="M679 144 L688 118 L697 144Z"/></g><g class="pine" style="--d:2.4000000000000004s"><path d="M710 165 L722 135 L734 165Z"/><path d="M713 149 L722 123 L731 149Z"/></g></g>
+<g class="wave w1" fill="none" stroke="#e5fff3" stroke-width="2.5" opacity=".42"><path d="M20 232 q14 -8 28 0 t28 0 t28 0"/><path d="M200 300 q14 -8 28 0 t28 0 t28 0 t28 0"/></g>
+<g class="wave w2" fill="none" stroke="#e5fff3" stroke-width="2.5" opacity=".36"><path d="M120 262 q12 -7 24 0 t24 0 t24 0"/><path d="M560 236 q12 -7 24 0 t24 0 t24 0"/></g>
+<g class="fish-shadow" style="--y:262px;--t:19s" fill="#134b52" opacity=".28"><ellipse rx="22" ry="7"/><path d="M-20 0 L-35 -8 L-35 8Z"/></g>
+<g class="fish-shadow" style="--y:322px;--t:27s;animation-delay:-9s" fill="#134b52" opacity=".22"><ellipse rx="34" ry="10"/><path d="M-30 0 L-50 -11 L-50 11Z"/></g>
+<g class="lily"><ellipse cx="170" cy="228" rx="17" ry="5" fill="#5da369"/><ellipse cx="205" cy="236" rx="12" ry="4" fill="#4f9660"/><circle cx="172" cy="224" r="4" fill="#ff9ec1"/><circle cx="172" cy="224" r="1.6" fill="#ffe27a"/></g>
+<g class="spark" fill="#fff"><circle cx="90" cy="252" r="2"/><circle cx="410" cy="238" r="2"/><circle cx="560" cy="226" r="1.8"/><circle cx="230" cy="296" r="2"/><circle cx="700" cy="244" r="2"/></g>
+<!-- дальние камыши -->
+            <g class="sway" stroke="#477e62" stroke-width="5" stroke-linecap="round"><path d="M26 220 Q18 183 27 148"/><path d="M43 220 Q53 176 48 160"/><path d="M67 218 Q62 180 77 146"/><path d="M715 219 Q700 171 711 143"/><path d="M735 218 Q746 181 739 157"/></g>
+            <g class="sway" fill="#6c9865"><ellipse cx="27" cy="148" rx="5" ry="13"/><ellipse cx="48" cy="160" rx="5" ry="12"/><ellipse cx="77" cy="146" rx="5" ry="13"/><ellipse cx="711" cy="143" rx="5" ry="13"/><ellipse cx="739" cy="157" rx="5" ry="12"/></g>
+            <!-- мостки -->
+            <path d="M348 290 L760 290 L760 360 L334 360Z" fill="#9c704c"/>
+            <path d="M348 290 L760 290" stroke="#d9ad77" stroke-width="8"/>
+            <g stroke="#765034" stroke-width="3" opacity=".65"><path d="M375 300 L370 360"/><path d="M445 300 L440 360"/><path d="M515 300 L510 360"/><path d="M585 300 L580 360"/><path d="M655 300 L650 360"/><path d="M725 300 L720 360"/></g>
+            <g><path d="M372 270 L394 270 L390 291 L376 291Z" fill="#6f8794" stroke="#4a5f6a" stroke-width="2"/><path d="M372 270 Q383 250 394 270" fill="none" stroke="#4a5f6a" stroke-width="2"/><path class="bucket-fish" d="M378 270 Q383 258 388 270 L392 258 L395 266Z" fill="#f0a35a" stroke="#b86a2c" stroke-width="1.2"/>
+<path d="M722 292 L722 238" stroke="#5b3f2b" stroke-width="5"/><path d="M714 240 L730 240 L728 226 L716 226Z" fill="#2f3f45" stroke="#1e2b30" stroke-width="2"/><circle class="lamp" cx="722" cy="233" r="14" fill="#ffd36b" opacity=".55"/><circle cx="722" cy="233" r="5" fill="#fff2b0"/></g>
+<!-- персонаж v2: собран с нуля, иерархия body-idle → torso / neck / head / arm -->
+            <g id="fisherman">
+              <ellipse id="fisherman-shadow" cx="516" cy="347" rx="88" ry="12" fill="#174d4e" opacity=".26"/>
+              <g id="body-idle">
+                <path d="M474 304 L512 308 L507 338 L472 336Z" fill="#566b3d" stroke="#3b2a1c" stroke-width="3" stroke-linejoin="round"/>
+                <path d="M537 308 L577 306 L593 337 L553 340Z" fill="#566b3d" stroke="#3b2a1c" stroke-width="3" stroke-linejoin="round"/>
+                <path d="M495 310 L507 338 M560 312 L553 340" stroke="#3d4e2b" stroke-width="5" opacity=".5"/>
+                <path d="M463 335 Q489 326 512 336 L517 351 L457 351 Q455 341 463 335Z" fill="#d6402f" stroke="#3b2a1c" stroke-width="3" stroke-linejoin="round"/>
+                <path d="M559 335 Q583 326 602 338 L616 351 L566 351Z" fill="#d6402f" stroke="#3b2a1c" stroke-width="3" stroke-linejoin="round"/>
+                <path d="M458 347 L517 347 M566 347 L616 347" stroke="#3b2a1c" stroke-width="4" stroke-linecap="round"/>
+                <path d="M470 339 Q484 335 497 340 M570 338 Q585 334 598 341" fill="none" stroke="#ff9b86" stroke-width="2.5" stroke-linecap="round" opacity=".8"/>
+                <g id="torso-rig">
+                  <path d="M458 281 Q469 252 500 249 L541 249 Q571 254 583 283 L595 325 Q555 343 514 340 Q473 339 443 321Z" fill="#f7c531" stroke="#3b2a1c" stroke-width="3" stroke-linejoin="round"/>
+                  <path d="M541 249 Q571 254 583 283 L595 325 Q572 337 541 340 Q561 300 541 249Z" fill="#e29f1c" opacity=".5"/>
+                  <path d="M516 266 L516 336" stroke="#9a6a10" stroke-width="2.5"/><path d="M516 268 L516 334" stroke="#fff3b0" stroke-width="1.2" stroke-dasharray="2 3"/>
+                  <path d="M472 296 L500 300 L498 322 L470 317Z" fill="#f0b21f" stroke="#3b2a1c" stroke-width="2.4" stroke-linejoin="round"/><path d="M472 296 L500 300" stroke="#fff0a8" stroke-width="2"/>
+                  <path d="M560 296 L532 300 L534 322 L562 317Z" fill="#f0b21f" stroke="#3b2a1c" stroke-width="2.4" stroke-linejoin="round"/><path d="M560 296 L532 300" stroke="#fff0a8" stroke-width="2"/>
+                  <path d="M501 262 Q497 280 500 291 M531 262 Q535 280 532 291" stroke="#fff3c2" stroke-width="2" fill="none" stroke-linecap="round"/><circle cx="500" cy="293" r="2.8" fill="#d6402f" stroke="#3b2a1c" stroke-width="1.2"/><circle cx="532" cy="293" r="2.8" fill="#d6402f" stroke="#3b2a1c" stroke-width="1.2"/>
+                  <path d="M446 318 Q514 342 592 322 L594 332 Q514 355 442 330Z" fill="#3b2a1c"/><rect x="503" y="326" width="22" height="14" rx="3" fill="#f0c75a" stroke="#7c5a14" stroke-width="2"/><rect x="509" y="330" width="10" height="6" fill="#3b2a1c"/>
+                  <path d="M466 282 Q451 288 447 306 L444 320 Q454 327 468 320 L484 292Z" fill="#f7c531" stroke="#3b2a1c" stroke-width="3" stroke-linejoin="round"/>
+                  <path d="M443 316 Q454 324 468 318 L468 327 Q454 334 442 326Z" fill="#3b2a1c"/>
+                  <rect x="435" y="337" width="27" height="17" rx="3" fill="#d6402f" stroke="#3b2a1c" stroke-width="2.6"/><path d="M438 342 H459" stroke="#fff" stroke-width="2" opacity=".6"/><path d="M448 337 Q446 331 451 329" fill="none" stroke="#f08fa2" stroke-width="3" stroke-linecap="round"/>
+                  <circle cx="451" cy="332" r="8.5" fill="#e6a17f" stroke="#3b2a1c" stroke-width="2.5"/><path d="M446 336 Q451 339 456 336" fill="none" stroke="#a96550" stroke-width="1.5" stroke-linecap="round"/>
+                                  </g>
+                <g id="casting-arm"><g id="arm-idle">
+                  <g id="rod-rig">
+                  <path id="rod-shaft" d="M590 225 Q604 142 623 65" fill="none" stroke="#64452f" stroke-width="8" stroke-linecap="round"/>
+                  <path id="rod-highlight" d="M590 225 Q604 142 623 65" fill="none" stroke="#d7b17b" stroke-width="2.1" stroke-linecap="round"/>
+                  <g id="rod-break-effect" opacity="0">
+                    <path d="M590 225 Q600 193 604 164" fill="none" stroke="#64452f" stroke-width="8" stroke-linecap="round"/>
+                    <path d="M590 225 Q600 193 604 164" fill="none" stroke="#d7b17b" stroke-width="2.1" stroke-linecap="round"/>
+                    <g transform="rotate(12 610 158)">
+                      <path d="M613 151 Q619 110 623 65" fill="none" stroke="#64452f" stroke-width="8" stroke-linecap="round"/>
+                      <path d="M613 151 Q619 110 623 65" fill="none" stroke="#d7b17b" stroke-width="2.1" stroke-linecap="round"/>
+                    </g>
+                    <path d="M600 169 L607 158 L605 170 L614 161" fill="none" stroke="#ffcf70" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+                  </g>
+                  <path d="M586 226 L594 230 L598 216" fill="none" stroke="#312c25" stroke-width="5" stroke-linecap="round"/>
+                  <path d="M588 218 L595 221" stroke="#e9c58b" stroke-width="2"/>
+                  <g fill="#d4b37c" stroke="#60452f" stroke-width="1"><circle cx="598" cy="188" r="2.8"/><circle cx="607" cy="126" r="2.5"/><circle cx="617" cy="85" r="2.2"/></g>
+                </g>
+                  <path d="M572 268 Q578 250 590 224" fill="none" stroke="#3b2a1c" stroke-width="21" stroke-linecap="round"/>
+                  <path d="M572 268 Q578 250 590 224" fill="none" stroke="#f7c531" stroke-width="15" stroke-linecap="round"/><circle cx="572" cy="268" r="14" fill="#f7c531" stroke="#3b2a1c" stroke-width="3"/><path d="M565 263 Q571 258 578 261" fill="none" stroke="#fff0a8" stroke-width="2.4" stroke-linecap="round" opacity=".8"/>
+                  <path d="M574 252 Q579 242 585 232" fill="none" stroke="#fff0a8" stroke-width="3" stroke-linecap="round" opacity=".7"/>
+                  <path d="M577 235 L593 241" stroke="#3b2a1c" stroke-width="6" stroke-linecap="round"/>
+                  <path d="M583 227 Q589 216 599 220 Q607 226 600 236 Q593 243 585 237Z" fill="#e6a17f" stroke="#3b2a1c" stroke-width="2.6" stroke-linejoin="round"/>
+                  <path d="M590 222 Q596 221 601 225 M589 228 Q597 227 603 231 M589 233 Q596 233 600 237 M585 236 Q591 242 597 239" fill="none" stroke="#a96550" stroke-width="1.4" stroke-linecap="round"/>
+                </g></g>
+                <path id="neck-shape" d="M498 219 Q516 211 535 219 L540 271 Q516 280 491 270Z"/>
+                <path id="neck-fold-1" d="M500 244 Q516 250 535 243" fill="none" stroke="#a96753" stroke-width="2" opacity=".5"/>
+                <path id="neck-fold-2" d="M499 256 Q516 262 537 254" fill="none" stroke="#a96753" stroke-width="1.6" opacity=".42"/>
+                <path d="M480 266 L501 250 L516 273 L492 285Z" fill="#f7c531" stroke="#3b2a1c" stroke-width="2.6" stroke-linejoin="round"/>
+                <path d="M552 265 L532 250 L516 273 L540 285Z" fill="#f7c531" stroke="#3b2a1c" stroke-width="2.6" stroke-linejoin="round"/>
+                <g id="head" transform="rotate(0 516 226)"><g id="rg-head">
+                  <ellipse cx="478" cy="187" rx="9" ry="12" fill="url(#skin)" stroke="#3b2a1c" stroke-width="2.6"/><path d="M479 181 Q475 187 479 194" fill="none" stroke="#b8755d" stroke-width="2"/>
+                  <ellipse cx="562" cy="186" rx="9" ry="12" fill="url(#skin)" stroke="#3b2a1c" stroke-width="2.6"/><path d="M561 180 Q565 186 561 193" fill="none" stroke="#b8755d" stroke-width="2"/>
+                  <path d="M483 206 Q472 190 477 170 Q481 140 505 131 Q530 122 551 139 Q566 153 562 178 Q560 205 540 221 Q518 234 497 225Z" fill="url(#skin)" stroke="#3b2a1c" stroke-width="3" stroke-linejoin="round"/>
+                  <path d="M479 158 Q469 165 472 180 Q477 168 484 162Z M560 158 Q570 165 568 180 Q563 168 556 162Z" fill="#6a4a38" stroke="#3b2a1c" stroke-width="1.5" stroke-linejoin="round"/>
+                  <path id="head-shine" d="M496 141 Q516 128 538 140 Q521 139 506 151 Q499 153 496 141Z" fill="#fff8df" opacity=".8"/>
+                  <circle cx="494" cy="206" r="9" fill="#ff8a80" opacity=".28"/><circle cx="548" cy="205" r="9" fill="#ff8a80" opacity=".28"/>
+                  <g id="rg-lids"><ellipse cx="503" cy="188" rx="8.2" ry="8.8" fill="#fff" stroke="#3b2a1c" stroke-width="2.2"/><ellipse cx="538" cy="188" rx="8.2" ry="8.8" fill="#fff" stroke="#3b2a1c" stroke-width="2.2"/>
+                    <g id="rg-pupils"><circle cx="503" cy="189" r="5" fill="#3d86a8"/><circle cx="538" cy="189" r="5" fill="#3d86a8"/><circle cx="503" cy="189" r="2.8" fill="#12202a"/><circle cx="538" cy="189" r="2.8" fill="#12202a"/><circle cx="504.8" cy="187" r="1.4" fill="#fff"/><circle cx="539.8" cy="187" r="1.4" fill="#fff"/></g></g>
+                  <path id="brow-left" d="M492 179 Q502 174 511 178" stroke="#3b2a1c" stroke-width="4.6" stroke-linecap="round" fill="none"/>
+                  <path id="brow-right" d="M526 178 Q539 173 548 180" stroke="#3b2a1c" stroke-width="4.6" stroke-linecap="round" fill="none"/>
+                  <path d="M518 189 Q507 204 515 211 Q524 215 531 208 Q534 197 525 189Z" fill="#e8a58a" stroke="#3b2a1c" stroke-width="2.4" stroke-linejoin="round"/><circle cx="521" cy="199" r="2" fill="#fff" opacity=".6"/>
+                  <path d="M495 215 Q499 203 512 207 Q518 210 520 211 Q522 210 528 207 Q542 203 546 215 Q538 223 520 219 Q503 223 495 215Z" fill="#6a4a38" stroke="#3b2a1c" stroke-width="2.2" stroke-linejoin="round"/>
+                  <path d="M503 210 Q511 207 517 211 Q525 206 536 210" fill="none" stroke="#9a7459" stroke-width="1.2" stroke-linecap="round"/>
+                  <g fill="#6a4a38" opacity=".35"><circle cx="496" cy="222" r=".9"/><circle cx="504" cy="228" r=".9"/><circle cx="520" cy="231" r=".9"/><circle cx="537" cy="227" r=".9"/><circle cx="546" cy="220" r=".9"/></g>
+                  <path id="mouth" d="M510 218 Q520 225 531 217" fill="none" stroke="#5a2a2a" stroke-width="3" stroke-linecap="round"/>
+                  <g id="tongue-rig">
+                  <path d="M518 218 C507 238 535 250 517 270 C500 289 535 305 515 329 C526 311 511 292 529 271 C546 250 512 236 524 218 Z" fill="#ed6079" stroke="#a93453" stroke-width="2" stroke-linejoin="round"/>
+                  <path d="M520 225 C516 244 529 252 520 269 C512 286 528 299 519 316" fill="none" stroke="#ffb2bd" stroke-width="2.2" stroke-linecap="round" opacity=".85"/>
+                  <path d="M516 328 Q512 335 518 339 Q525 335 515 329Z" fill="#ed6079" stroke="#a93453" stroke-width="1.5"/>
+                </g>
+                  <g id="mouth-fireworks" aria-hidden="true">
+                  <g class="mouth-spark" style="--spark-x:-34px;--spark-y:-37px;--spark-spin:-55deg">
+                    <path d="M520 205 L523 213 L531 216 L523 219 L520 227 L517 219 L509 216 L517 213Z" fill="#ffe36e" stroke="#fff8cf" stroke-width="1.2"/>
+                    <circle cx="520" cy="216" r="2.6" fill="#fff"/>
+                  </g>
+                  <g class="mouth-spark" style="--spark-x:31px;--spark-y:-34px;--spark-spin:62deg">
+                    <path d="M520 205 L523 213 L531 216 L523 219 L520 227 L517 219 L509 216 L517 213Z" fill="#ff7195" stroke="#ffe2ec" stroke-width="1.2"/>
+                    <circle cx="520" cy="216" r="2.4" fill="#fff"/>
+                  </g>
+                  <g class="mouth-spark" style="--spark-x:-39px;--spark-y:14px;--spark-spin:80deg">
+                    <path d="M520 205 L523 213 L531 216 L523 219 L520 227 L517 219 L509 216 L517 213Z" fill="#70dcff" stroke="#e1faff" stroke-width="1.2"/>
+                    <circle cx="520" cy="216" r="2.4" fill="#fff"/>
+                  </g>
+                  <g class="mouth-spark" style="--spark-x:39px;--spark-y:13px;--spark-spin:-70deg">
+                    <path d="M520 205 L523 213 L531 216 L523 219 L520 227 L517 219 L509 216 L517 213Z" fill="#a9f38b" stroke="#edffdf" stroke-width="1.2"/>
+                    <circle cx="520" cy="216" r="2.4" fill="#fff"/>
+                  </g>
+                  <g class="mouth-spark delay-1" style="--spark-x:0px;--spark-y:-47px;--spark-spin:25deg">
+                    <path d="M520 205 L523 213 L531 216 L523 219 L520 227 L517 219 L509 216 L517 213Z" fill="#ffad55" stroke="#fff0dc" stroke-width="1.2"/>
+                    <circle cx="520" cy="216" r="2.6" fill="#fff"/>
+                  </g>
+                  <g class="mouth-spark delay-1" style="--spark-x:48px;--spark-y:-4px;--spark-spin:110deg">
+                    <path d="M520 205 L523 213 L531 216 L523 219 L520 227 L517 219 L509 216 L517 213Z" fill="#d5a0ff" stroke="#f5eaff" stroke-width="1.2"/>
+                    <circle cx="520" cy="216" r="2.5" fill="#fff"/>
+                  </g>
+                  <g class="mouth-spark delay-2" style="--spark-x:-18px;--spark-y:-50px;--spark-spin:-30deg">
+                    <path d="M520 205 L523 213 L531 216 L523 219 L520 227 L517 219 L509 216 L517 213Z" fill="#fff" stroke="#fff6b8" stroke-width="1.2"/>
+                    <circle cx="520" cy="216" r="2.6" fill="#ffdf62"/>
+                  </g>
+                </g>
+                </g></g>
+              </g>
+              <path id="fishing-line" d="M623 65 Q470 171 270 244" opacity="0"/>
+              <g id="bobber-position" transform="translate(605 240)" opacity="0">
+                <g class="bobber" id="bobber">
+                  <path d="M0 -3 L0 -13" stroke="#fff4d8" stroke-width="2"/>
+                  <path d="M0 -13 L0 -3" stroke="#f9f3df" stroke-width="2"/>
+                  <ellipse cx="0" cy="2" rx="7" ry="10" fill="#ff694f" stroke="#fff0c7" stroke-width="1.5"/>
+                  <path d="M-6 1 Q0 6 6 1" fill="none" stroke="#fff5d8" stroke-width="2"/>
+                  <circle cx="-2" cy="-2" r="1.7" fill="#fff" opacity=".8"/>
+                </g>
+                <circle id="bobber-ring" cx="0" cy="14" r="13" fill="none" stroke="#ddfff0" stroke-width="2" opacity=".7"/>
+              </g>
+            </g>
+            <g class="fly" opacity=".75" fill="#f4d18c"><circle cx="304" cy="195" r="3"/><circle cx="326" cy="180" r="2"/><circle cx="692" cy="190" r="3"/></g>
+          </svg>
+        </div>
+      </div>
+      <div class="scene-status">
+        <div class="status-copy"><div class="status-title" id="status-title">Рыбак готов к работе</div><div class="status-sub" id="status-sub">Закинь удочку и дождись поклёвки. Главное — не опоздать с подсечкой.</div></div>
+        <div class="status-pill" id="status-pill">На берегу</div>
+      </div>
+      <div id="neck-meter-wrap" aria-live="polite">
+        <div class="neck-meter-head"><span>Нагрузка на шею</span><strong id="neck-meter-label">Готова · 0%</strong></div>
+        <div class="neck-meter-track"><div id="neck-meter-fill"></div></div>
+      </div>
+      <section class="fight-console" id="fight-console" hidden aria-live="polite" aria-label="Управление вываживанием">
+        <div class="fight-heading">
+          <div><small>На крючке</small><strong id="fight-target">Рыба · 0,0 кг</strong></div>
+          <div class="fight-style"><span id="fight-style">Поведение рыбы</span><br><span style="color:#91d9c0;font-size:9px" id="fight-time">0 сек.</span></div>
+        </div>
+        <div class="fight-metric">
+          <div class="fight-metric-head"><span>Подтягивание</span><strong id="fight-progress-label">0%</strong></div>
+          <div class="fight-track"><div class="fight-fill" id="fight-progress-fill"></div></div>
+        </div>
+        <div class="fight-metric">
+          <div class="fight-metric-head"><span>Натяжение лески</span><strong id="fight-tension-label">42% · рабочая зона</strong></div>
+          <div class="fight-track" id="fight-tension-track"><div class="fight-fill" id="fight-tension-fill"></div></div>
+        </div>
+        <div class="fight-advice" id="fight-advice">🟢 Удерживай натяжение в зелёной зоне и подтягивай рыбу.</div>
+        <div class="gear-loads" aria-label="Текущая нагрузка на снасти">
+          <div class="gear-load" id="load-neck-card"><span>Шея</span><strong id="load-neck">0,0 / 1,3 кг</strong></div>
+          <div class="gear-load" id="load-rod-card"><span>Удочка</span><strong id="load-rod">0,0 / 3,0 кг</strong></div>
+          <div class="gear-load" id="load-line-card"><span>Леска</span><strong id="load-line">0,0 / 2,0 кг</strong></div>
+        </div>
+        <div class="fight-buttons">
+          <button class="fight-simple-action" id="fight-simple-action" type="button">⬆️ ПОДТЯНУТЬ РЫБУ</button>
+        </div>
+        <div class="fight-hint">Нажимай, чтобы подтягивать рыбу. Когда она рвётся — нажми ещё раз, чтобы ослабить леску.</div>
+      </section>
+      <div class="action-row" id="action-row">
+        <button class="main-btn state-cast" id="action-btn">🎣 ЗАКИНУТЬ УДОЧКУ</button>
+      </div>
+    </section>
+
+    <section class="lower-grid">
+      <div class="panel">
+        <div class="panel-head"><h3>🛠 Мастерская рыбака</h3><span>Улучшай с умом</span></div>
+        <div class="upgrades" id="upgrades"></div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><h3>📖 Рыбацкий садок</h3><span id="species-count">0 видов</span></div>
+        <div class="collection-content">
+          <div class="collection-summary">
+            <div class="mini-stat"><strong id="caught-count">0</strong><span>рыб поймано</span></div>
+            <div class="mini-stat"><strong id="species-total">0</strong><span>видов открыто</span></div>
+          </div>
+          <div class="catch-list" id="catch-list"><div class="empty">Пока садок пуст. Пора это исправить!</div></div>
+        </div>
+      </div>
+    </section>
+    <p class="footer-note">Прототип 1.1 · Активное вываживание, рывки рыб и управление натяжением; кувырок и салют при трофее от 10 кг. Прогресс хранится локально в браузере; для общего аккаунта и рейтингов понадобится сервер.</p>
+  </main>
+
+  <div class="modal-backdrop" id="menu-modal"><div class="result-card" style="max-width:560px;width:calc(100% - 24px);max-height:88vh;overflow:auto"><div id="menu-tabs"></div><div id="menu-body"></div><button class="main-btn result-close" id="menu-close" style="margin-top:12px">ЗАКРЫТЬ</button></div></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div class="modal-backdrop" id="result-modal" role="dialog" aria-modal="true" aria-labelledby="result-name">
+    <div class="result-card">
+      <div class="result-kicker" id="result-kicker">Есть улов!</div>
+      <div class="result-fish" id="result-emoji">🐟</div>
+      <h2 id="result-name">Окунь</h2>
+      <span class="rarity" id="result-rarity">Обычная</span>
+      <div class="result-weight" id="result-weight">1,2 <small>кг</small></div>
+      <div class="result-reward" id="result-reward">+12 монет</div>
+      <p class="modal-desc" id="result-desc">Лысина выдержала. Пока что.</p>
+      <button class="main-btn result-close" id="share-result">📤 ПОДЕЛИТЬСЯ</button>
+      <button class="main-btn result-close" id="close-result">В САДОК!</button>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+      const STORAGE_KEY = 'lysy-klev-prototype-v1';
+      const fishCatalog = [
+        { id:'roach', name:'Плотва', emoji:'🐟', rarity:'Обычная', tier:'common', min:.2, max:.9, weight:36, bonus:0, fightStyle:'Короткие пугливые рывки', surgeEvery:3.3, surgeDuration:.65, surgePower:1.12, reelRate:1.12 },
+        { id:'crucian', name:'Карась', emoji:'🐠', rarity:'Обычная', tier:'common', min:.4, max:2.4, weight:30, bonus:1, fightStyle:'Упрямо тянет ровно', surgeEvery:4.5, surgeDuration:.95, surgePower:1.14, reelRate:1.0 },
+        { id:'perch', name:'Окунь', emoji:'🐟', rarity:'Обычная', tier:'common', min:.3, max:1.8, weight:27, bonus:1, fightStyle:'Резко меняет направление', surgeEvery:2.8, surgeDuration:.6, surgePower:1.22, reelRate:1.08 },
+        { id:'bream', name:'Лещ', emoji:'🐟', rarity:'Необычная', tier:'uncommon', min:1, max:6, weight:8, bonus:8, fightStyle:'Редкие тяжёлые потяжки', surgeEvery:4.8, surgeDuration:1.15, surgePower:1.2, reelRate:.88 },
+        { id:'pike', name:'Щука', emoji:'🐊', rarity:'Необычная', tier:'uncommon', min:2, max:12, weight:7, bonus:13, fightStyle:'Мощные внезапные рывки', surgeEvery:2.5, surgeDuration:.75, surgePower:1.38, reelRate:1.0 },
+        { id:'trout', name:'Форель', emoji:'🐟', rarity:'Необычная', tier:'uncommon', min:.8, max:5.5, weight:7, bonus:10, fightStyle:'Часто мечется у поверхности', surgeEvery:2.2, surgeDuration:.55, surgePower:1.2, reelRate:1.05 },
+        { id:'catfish', name:'Сом', emoji:'🐡', rarity:'Редкая', tier:'rare', min:8, max:45, weight:2.5, bonus:65, fightStyle:'Долгая тяжёлая тяга со дна', surgeEvery:5.2, surgeDuration:1.3, surgePower:1.38, reelRate:.72 },
+        { id:'beluga', name:'Белуга', emoji:'🦈', rarity:'Редкая', tier:'rare', min:20, max:90, weight:1.4, bonus:100, fightStyle:'Длинные силовые рывки', surgeEvery:5.5, surgeDuration:1.6, surgePower:1.5, reelRate:.62 },
+        { id:'goldcarp', name:'Золотой карп', emoji:'🐠', rarity:'Эпическая', tier:'epic', min:1, max:8, weight:.55, bonus:130, fightStyle:'Пружинит и сбивает ритм', surgeEvery:2.7, surgeDuration:.7, surgePower:1.3, reelRate:.92 },
+        { id:'mutant', name:'Рыба-мутант', emoji:'👾', rarity:'Эпическая', tier:'epic', min:5, max:35, weight:.35, bonus:180, fightStyle:'Непредсказуемые броски', surgeEvery:2.0, surgeDuration:.95, surgePower:1.55, reelRate:.8 },
+        { id:'ancient', name:'Древний прудовик', emoji:'🐉', rarity:'Легендарная', tier:'legendary', min:50, max:180, weight:.08, bonus:500, fightStyle:'Гигантские рывки древнего монстра', surgeEvery:5.8, surgeDuration:1.8, surgePower:1.62, reelRate:.55 }
+      ];
+      const upgradeInfo = {
+        rod: { icon:'🎣', name:'Удочка', desc:'Увеличивает максимальный вес, который выдержит бланк. При перегрузе удочка ломается.', base:35, scale:1.42 },
+        line: { icon:'🧵', name:'Леска', desc:'Повышает допустимый вес натяжения. Если она слабее улова — леска лопнет.', base:30, scale:1.42 },
+        neck: { icon:'🦒', name:'Крепкая шея', desc:'Увеличивает вес, который рыбак способен удержать. Слабая шея сильнее сгибается.', base:25, scale:1.42 }
+      };
+      const defaultState = () => ({ coins:120, total:0, record:0, bestName:'', upgrades:{rod:0,line:0,neck:0}, collection:{}, recent:[] });
+      let state = loadState();
+      let gamePhase = 'idle';
+      let biteTimeout = null;
+      let biteDeadline = 0;
+      let countdownInterval = null;
+      let currentCatch = null;
+      let toastTimeout = null;
+      let fightState = null;
+      let fightInterval = null;
+      let pullHeld = false;
+      let slackHeld = false;
+      const $ = id => document.getElementById(id);
+      const actionBtn = $('action-btn');
+      const ls=(k,v)=>{try{return v===undefined?localStorage.getItem(k):localStorage.setItem(k,v)}catch{return null}};
+      let lastShare='', soundOn=ls('lk-sound')!=='0', ac=null, loc=ls('lk-loc')||'pond', lakeUnlocked=ls('lk-lake')==='1';
+      function tone(f,d=.12,type='sine',v=.06,t0=0,f2=null){ if(!soundOn)return; try{ ac=ac||new (window.AudioContext||window.webkitAudioContext)(); if(ac.state==='suspended')ac.resume(); const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+t0; o.type=type; o.frequency.setValueAtTime(f,t); if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d); g.gain.setValueAtTime(v,t); g.gain.exponentialRampToValueAtTime(.0001,t+d); o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t+d+.02); }catch{} }
+      const sfx={cast:()=>tone(500,.25,'sine',.06,200),bite:()=>{tone(880,.1,'square',.05);tone(1170,.12,'square',.05,.12)},pull:()=>tone(300+Math.random()*60,.06,'sawtooth',.03),snap:()=>tone(900,.3,'sawtooth',.08,0,60),stretch:()=>tone(160,.5,'sine',.06,0,420),win:()=>[523,659,784].forEach((f,i)=>tone(f,.18,'triangle',.07,i*.1)),big:()=>[523,659,784,1047,1319].forEach((f,i)=>tone(f,.22,'triangle',.08,i*.09)),buy:()=>{tone(700,.08,'square',.04);tone(1000,.1,'square',.04,.08)},splash:()=>tone(260,.22,'triangle',.07,0,90)};
+      sfx.cast=()=>tone(500,.25,'sine',.06,0,200);
+      const mk=(id,o)=>fishCatalog.push({...fishCatalog.find(f=>f.id===id),...o,loc:'lake'});
+      mk('pike',{id:'zander',name:'Судак',emoji:'🐟',min:1.5,max:9,weight:9,bonus:15,fightStyle:'Упорно уходит на глубину'});
+      mk('bream',{id:'burbot',name:'Налим',emoji:'🐟',min:1,max:7,weight:8,bonus:12,fightStyle:'Тянет ночным грузом'});
+      mk('catfish',{id:'sturgeon',name:'Осётр',emoji:'🦈',min:15,max:120,weight:2,bonus:120,fightStyle:'Доисторическая мощь'});
+      const LOCS={pond:{name:'Старый дедовский пруд',tag:'☀️ Спокойная погода'},lake:{name:'Туманное озеро',tag:'🌫 Туман · монеты ×1,5'}};
+      function renderLoc(){ $('loc-name').textContent=LOCS[loc].name; $('loc-btn').textContent=LOCS[loc].tag+(loc==='pond'&&!lakeUnlocked?' · 🔒 озеро 400':' · сменить'); document.querySelector('.scene').style.filter=loc==='lake'?'saturate(.7) brightness(.85) hue-rotate(15deg)':''; }
+      $('sound-btn').textContent=soundOn?'🔊 Звук: вкл':'🔊 Звук: выкл';
+      $('sound-btn').addEventListener('click',()=>{ soundOn=!soundOn; ls('lk-sound',soundOn?'1':'0'); $('sound-btn').textContent=soundOn?'🔊 Звук: вкл':'🔊 Звук: выкл'; if(soundOn)sfx.buy(); });
+      $('share-result').addEventListener('click',async()=>{ try{ if(navigator.share) await navigator.share({text:lastShare}); else { await navigator.clipboard.writeText(lastShare); showToast('Текст скопирован — вставляй в чат!'); } }catch{ showToast('Не удалось поделиться.'); } });
+      // ===== v0.8: карты, наживка, скины, лидеры, азарт =====
+      let X; try{X=JSON.parse(ls('lk2')||'{}')}catch{X={}}
+      X=Object.assign({maps:{pond:1,lake:lakeUnlocked?1:0},baits:{worm:1},bait:'worm',skins:{def:1},skin:'def',rods:{def:1},rod:'def',streak:0,lucky:false,nick:'Рыбак'},X);
+      const sv=()=>ls('lk2',JSON.stringify(X));
+      Object.assign(LOCS,{pond:{...LOCS.pond,m:1,r:1,e:'🌅',c:0,hint:'Начало пути'},lake:{...LOCS.lake,m:1.5,r:2,e:'🌫',c:400,hint:'Судак, налим, осётр'},river:{name:'Бурная река',tag:'🏞 Быстрое течение · монеты ×2',m:2,r:2.5,e:'🏞',c:1200,hint:'Хариус и таймень'},ice:{name:'Ледяной разлом',tag:'🧊 Мороз · монеты ×3',m:3,r:3,e:'🧊',c:3500,hint:'Ледяные чудища'}});
+      const mk2=(id,o)=>fishCatalog.push({...fishCatalog.find(f=>f.id===id),...o});
+      mk2('trout',{id:'grayling',name:'Хариус',min:.5,max:3,weight:9,bonus:14,loc:'river',fightStyle:'Прыгает против течения'});
+      mk2('catfish',{id:'taimen',name:'Таймень',emoji:'🐊',min:10,max:60,weight:2,bonus:90,loc:'river',fightStyle:'Хищная мощь реки'});
+      mk2('perch',{id:'snowperch',name:'Снежный окунь',rarity:'Необычная',tier:'uncommon',min:.5,max:3,weight:9,bonus:16,loc:'ice',fightStyle:'Резкие рывки подо льдом'});
+      mk2('mutant',{id:'icedragon',name:'Ледяной дракон',emoji:'🐉',min:8,max:60,weight:.6,bonus:300,loc:'ice',fightStyle:'Ледяные броски'});
+      const WORM='<svg class="ic worm" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18 Q6 8 10 16 T17 12 T21 7" fill="none" stroke="#c9566d" stroke-width="5" stroke-linecap="round"/><path d="M3 18 Q6 8 10 16 T17 12 T21 7" fill="none" stroke="#f08fa2" stroke-width="3.4" stroke-linecap="round"/><path d="M4.5 13.5l2 1M9 13l.6 2.4M13.5 15l-.2 2.2M18 10.2l1.7.9" stroke="#c9566d" stroke-width="1" stroke-linecap="round"/><circle cx="21.6" cy="6.6" r="1.1" fill="#3a1f26"/></svg>';
+      const COIN='<svg class="coin-icon" viewBox="0 0 16 16" aria-hidden="true"><ellipse cx="8" cy="8" rx="6.1" ry="6.1" fill="#f7cb58" stroke="#b98125" stroke-width="1"/><ellipse cx="8" cy="8" rx="4.15" ry="4.15" fill="none" stroke="#fff0ad" stroke-width=".8"/><path d="M8 4.8v6.4M9.8 6.1c-.45-.55-1.05-.8-1.8-.8-1 0-1.7.48-1.7 1.25 0 1.85 3.4.85 3.4 2.45 0 .75-.7 1.3-1.75 1.3-.75 0-1.45-.28-1.95-.85" fill="none" stroke="#98651d" stroke-width=".8" stroke-linecap="round"/></svg>';
+      let lastCoins=state.coins;
+      function floatCoins(n){ const d=document.createElement('div'); d.className='float-coin'; d.innerHTML='+'+formatNumber(n)+' '+COIN; document.querySelector('.scene').append(d); setTimeout(()=>d.remove(),1500); }
+      const TC={common:'⚪',uncommon:'🟢',rare:'🔵',epic:'🟣',legendary:'🌟'};
+      const BAITS={worm:{n:'Червь',e:WORM,c:0,w:1,r:1,m:1,d:'Обычная наживка'},maggot:{n:'Опарыш',e:'🐛',c:150,w:.85,r:1.3,m:1,d:'Клюёт быстрее, редкая рыба чаще'},shrimp:{n:'Креветка',e:'🦐',c:700,w:.75,r:1.7,m:1.1,d:'+10% монет, редкая рыба ×1,7'},gold:{n:'Золотая блесна',e:'✨',c:2500,w:.62,r:2.4,m:1.25,d:'+25% монет, редкая рыба ×2,4'},myst:{n:'Мистическая приманка',e:'🔮',c:8000,w:.5,r:4,m:1.5,d:'+50% монет, легенды ближе'}};
+      const BAIT=()=>BAITS[X.bait];
+      const SK={def:{n:'Классика',e:'🎣',c:0,f:''},red:{n:'Красный жилет',e:'🧥',c:250,f:'hue-rotate(150deg) saturate(1.4)'},neon:{n:'Неон',e:'🟣',c:700,f:'hue-rotate(240deg) saturate(1.8)'},ghost:{n:'Призрак',e:'👻',c:1200,f:'grayscale(1) brightness(1.5)'},gold:{n:'Золотой босс',e:'👑',c:2000,f:'sepia(1) saturate(3.2) hue-rotate(-12deg)'}};
+      const RD={def:{n:'Обычная',e:'🎣',c:0,f:''},carbon:{n:'Карбон',e:'⚫',c:300,f:'grayscale(1) brightness(.55) contrast(1.4)'},fire:{n:'Огненная',e:'🔥',c:900,f:'hue-rotate(-30deg) saturate(3)'},ice:{n:'Ледяная',e:'❄️',c:900,f:'hue-rotate(160deg) saturate(2.2) brightness(1.2)'},gold:{n:'Золотая',e:'🌟',c:2500,f:'sepia(1) saturate(4) hue-rotate(-8deg) brightness(1.15)'}};
+      function applyLook(){ const t=$('torso-rig'),r=$('rod-rig'); if(t)t.style.filter=SK[X.skin].f; if(r)r.style.filter=RD[X.rod].f; }
+      function renderLoc(){ $('loc-name').textContent=LOCS[loc].name; $('loc-btn').textContent=LOCS[loc].tag+' · 🗺 карты'; document.querySelector('.scene').style.filter=loc==='lake'?'saturate(.7) brightness(.85) hue-rotate(15deg)':loc==='ice'?'saturate(.6) brightness(1.1) hue-rotate(150deg)':loc==='river'?'saturate(1.2) hue-rotate(-20deg)':''; }
+      function renderMeta(){ if(state.coins>lastCoins){const v=$('coins'); v.classList.remove('bump'); void v.offsetWidth; v.classList.add('bump');} lastCoins=state.coins; const c=$('combo'); if(c) c.textContent=`🔥 Серия ${X.streak} · ×${(1+Math.min(10,X.streak)*.1).toFixed(1).replace('.',',')}`+(BAIT().m>1?` · ${BAIT().e}`:''); }
+      let DB=null; (async()=>{try{DB=await claude.use('db')}catch{}})();
+      async function submitLB(){ try{ if(!DB)return; const u=await claude.use('user'); const id=await u.id(); if(!id)return; await DB.collection('lb').doc(id).set({n:X.nick,rec:state.record,f:state.bestName||'',t:state.total}); }catch{} }
+      async function loadLB(){ const el=$('lb-body'); if(!el)return; if(!DB){el.textContent='Общий рейтинг работает при открытии игры по ссылке на claude.ai. Твой рекорд: '+formatNumber(state.record,1)+' кг'; return;} try{ const snap=await DB.collection('lb').orderBy('rec','desc').limit(10).get(); el.textContent=''; if(snap.empty){el.textContent='Пока пусто — поймай рыбу!';return;} snap.docs.forEach((d,i)=>{const v=d.data(),r=document.createElement('div'); r.className='lb-row'; r.textContent=`${['🥇','🥈','🥉'][i]||(i+1)+'.'} ${String(v.n||'Рыбак').slice(0,20)} — ${formatNumber(Number(v.rec)||0,1)} кг (${String(v.f||'')}) · 🐟 ${Number(v.t)||0}`; el.append(r);}); }catch{el.textContent='Не удалось загрузить рейтинг.';} }
+      let tab='maps';
+      const card=o=>`<div class="mc ${o.cls}" style="animation-delay:${o.i*70}ms"><div class="mc-e">${o.e}</div><b>${o.t}</b><small>${o.s}</small><button class="${o.poor?'poor':''}" data-a="${o.a}" ${o.dis?'disabled':''}>${o.b}</button></div>`;
+      const row=(k,T,own,cur)=>Object.keys(T).map((id,i)=>{const o=T[id],has=own[id],on=cur===id,cl=k==='m'&&!has; return card({i,cls:(cl?'closed ':'')+(on?'on':''),e:cl?'🔒':o.e,t:cl?'???':o.n,s:cl?`Закрытая карта · ${o.c} ${COIN}`:(k==='m'?`${COIN} ×${o.m} · ${o.hint}`:(o.d||'Косметика')),a:k+':'+id,b:on?'Выбрано':has?'Выбрать':o.c+' '+COIN,dis:on,poor:!has&&state.coins<o.c});}).join('');
+      function render(){ $('menu-tabs').innerHTML=[['maps','🗺 Карты'],['baits',WORM+' Наживка'],['skins','👕 Скины'],['lb','🏆 Лидеры']].map(([k,t])=>`<button data-t="${k}" class="${tab===k?'on':''}">${t}</button>`).join('');
+        const b=$('menu-body');
+        if(tab==='maps') b.innerHTML=`<div class="mgrid">${row('m',LOCS,X.maps,loc)}</div>`;
+        else if(tab==='baits') b.innerHTML=`<div class="mgrid">${row('b',BAITS,X.baits,X.bait)}</div>`;
+        else if(tab==='skins') b.innerHTML=`<h4>Рыбак</h4><div class="mgrid">${row('s',SK,X.skins,X.skin)}</div><h4>Удочка</h4><div class="mgrid">${row('r',RD,X.rods,X.rod)}</div>`;
+        else { b.innerHTML=`<h4>Лучшие уловы (кг)</h4><div style="margin-bottom:10px"><input id="nick" maxlength="16" value=""><button class="main-btn" style="min-height:36px;padding:0 12px;flex:none" data-a="lb:nick">Сохранить ник</button></div><div id="lb-body">Загрузка…</div>`; $('nick').value=X.nick; loadLB(); } }
+      function openMenu(t){ tab=t; render(); $('menu-modal').classList.add('show'); }
+      document.querySelector('.menubar').onclick=e=>{const b=e.target.closest('[data-open]'); if(b)openMenu(b.dataset.open);};
+      $('loc-btn').onclick=()=>openMenu('maps');
+      $('menu-close').onclick=()=>$('menu-modal').classList.remove('show');
+      $('menu-tabs').onclick=e=>{const b=e.target.closest('[data-t]'); if(b){tab=b.dataset.t; render();}};
+      $('menu-body').onclick=e=>{ const b=e.target.closest('button[data-a]'); if(!b)return; const [k,id]=b.dataset.a.split(':');
+        if(k==='lb'){ X.nick=($('nick').value||'Рыбак').slice(0,16); sv(); submitLB(); showToast('Ник сохранён'); return; }
+        const [T,own]={m:[LOCS,X.maps],b:[BAITS,X.baits],s:[SK,X.skins],r:[RD,X.rods]}[k];
+        if(k==='m'&&gamePhase!=='idle'){showToast('Сначала закончи рыбалку.');return;}
+        if(!own[id]){ if(state.coins<T[id].c){showToast('Не хватает монет.');return;} state.coins-=T[id].c; own[id]=1; sfx.buy(); }
+        if(k==='m'){loc=id; ls('lk-loc',loc); renderLoc();} if(k==='b')X.bait=id; if(k==='s')X.skin=id; if(k==='r')X.rod=id;
+        saveState(); sv(); applyLook(); updateUI(); render(); };
+      function renderUpgrades(){ const root=$('upgrades'); root.innerHTML='';
+        Object.entries(upgradeInfo).forEach(([key,info])=>{ const lv=Number(state.upgrades[key])||0, cost=Math.round(info.base*Math.pow(info.scale,lv)), cap=getEquipmentCapacity(key,lv), nxt=getEquipmentCapacity(key,lv+1), can=state.coins>=cost;
+          const d=document.createElement('div'); d.className='up-card';
+          d.innerHTML=`<div class="up-top"><div class="up-ico">${info.icon}</div><div><h4>${info.name}</h4><span class="up-lv">Уровень ${lv}</span></div></div><p>${info.desc}</p><div class="up-stat"><span>${formatNumber(cap,1)} кг</span><i>→</i><b>${formatNumber(nxt,1)} кг</b></div><div class="up-bar"><div style="width:${Math.min(100,state.coins/cost*100)}%"></div></div><button class="up-buy" ${can?'':'disabled'}>${can?'Улучшить':'Копим'} · ${cost} ${COIN}</button>`;
+          d.querySelector('button').onclick=()=>buyUpgrade(key); root.append(d); }); }
+      applyLook(); renderLoc(); renderMeta();
+      // ===== Риг персонажа v2: одна иерархия, один цикл, всё привязано к телу =====
+      const rg={body:$('body-idle'),arm:$('arm-idle'),head:$('rg-head'),lids:$('rg-lids'),pup:$('rg-pupils'),sh:$('fisherman-shadow')};
+      const rgReduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const rgT={r:0,dx:0,dy:0,sx:1,sy:1}; let rgA=0;
+      function rgApply(p){ const a=rgT.r*Math.PI/180, X0=(p.x-516)*rgT.sx, Y0=(p.y-346)*rgT.sy; return {x:516+rgT.dx+X0*Math.cos(a)-Y0*Math.sin(a), y:346+rgT.dy+X0*Math.sin(a)+Y0*Math.cos(a)}; }
+      function rgSplash(x,y){ const svg=document.querySelector('.scene svg'); for(let i=0;i<10;i++){ const c=document.createElementNS('http://www.w3.org/2000/svg','circle'); c.setAttribute('cx',x); c.setAttribute('cy',y); c.setAttribute('r',(2+Math.random()*2.6).toFixed(1)); c.setAttribute('fill','#e9fffb'); svg.append(c); const a=-Math.PI/2+(Math.random()-.5)*1.7, v=24+Math.random()*36; c.animate([{transform:'translate(0px,0px)',opacity:1},{transform:`translate(${Math.cos(a)*v}px,${Math.sin(a)*v-20}px)`,opacity:1,offset:.45},{transform:`translate(${Math.cos(a)*v*1.5}px,${Math.sin(a)*v+14}px)`,opacity:0}],{duration:640,easing:'ease-out'}).onfinish=()=>c.remove(); } sfx.splash&&sfx.splash(); }
+      let rgBlinkAt=performance.now()+2200, rgBlinkT=0, rgGX=0, rgGY=0;
+      function rgLoop(now){
+        const t=now/1000, br=Math.sin(t*2.6), sw=Math.sin(t*1.3), lag=Math.sin(t*1.3-.8);
+        if(!rgReduce){
+          rgA+=(armAngle-rgA)*.2; const dx=armAngle*.16, sq=Math.min(.05,Math.abs(armAngle)*.0009);
+          rgT.r=sw*.3+armAngle*.11; rgT.dx=dx; rgT.dy=-br*.9; rgT.sx=1-br*.004+sq*.6; rgT.sy=1+br*.011-sq;
+          rg.body.setAttribute('transform',`translate(${(516+dx).toFixed(2)} ${(346-br*.9).toFixed(2)}) rotate(${rgT.r.toFixed(3)}) scale(${rgT.sx.toFixed(4)} ${rgT.sy.toFixed(4)}) translate(-516 -346)`);
+          rg.head.setAttribute('transform',`rotate(${(lag*1.3-sw*.5+(rgA-armAngle)*.45).toFixed(3)} 516 242)`);
+          rg.arm.setAttribute('transform',`rotate(${(Math.sin(t*2.6-.6)*.6).toFixed(3)} 572 268)`);
+          rg.sh.setAttribute('rx',(88+br*2).toFixed(2));
+        }
+        if(now>rgBlinkAt){ rgBlinkT=now; rgBlinkAt=now+2300+Math.random()*3300; }
+        const k=rgBlinkT?Math.min(1,(now-rgBlinkT)/180):1, lid=k<1?Math.max(.05,Math.abs(1-2*k)):1;
+        rg.lids.setAttribute('transform',`translate(0 188) scale(1 ${lid.toFixed(3)}) translate(0 -188)`);
+        const m=bobberPosition.transform.baseVal.consolidate()?.matrix, vis=bobberPosition.style.opacity==='1';
+        const tx=vis&&m?Math.max(-1,Math.min(1,(m.e-516)/260)):0, ty=vis&&m?Math.max(0,Math.min(1,(m.f-230)/90)):0;
+        rgGX+=(tx*3.4-rgGX)*.07; rgGY+=(ty*1.8-rgGY)*.07;
+        rg.pup.setAttribute('transform',`translate(${rgGX.toFixed(2)} ${rgGY.toFixed(2)})`);
+        if(vis&&m) updateFishingLine(m.e,m.f);
+        requestAnimationFrame(rgLoop);
+      }
+      requestAnimationFrame(rgLoop);
+
+      function loadState() {
+        try {
+          const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+          if (!parsed || typeof parsed !== 'object') return defaultState();
+          const fresh = defaultState();
+          return {
+            ...fresh,
+            coins: Math.max(0, Number(parsed.coins) || 0),
+            total: Math.max(0, Number(parsed.total) || 0),
+            record: Math.max(0, Number(parsed.record) || 0),
+            bestName: typeof parsed.bestName === 'string' ? parsed.bestName : '',
+            upgrades: { ...fresh.upgrades, ...(parsed.upgrades || {}) },
+            collection: parsed.collection && typeof parsed.collection === 'object' ? parsed.collection : {},
+            recent: Array.isArray(parsed.recent) ? parsed.recent.slice(0,5) : []
+          };
+        } catch { return defaultState(); }
+      }
+      function saveState() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+        catch { showToast('Браузер не разрешил сохранить прогресс.'); }
+      }
+      function formatNumber(value, digits=0) {
+        return Number(value).toLocaleString('ru-RU', { minimumFractionDigits:digits, maximumFractionDigits:digits });
+      }
+      // Все три ограничения независимы. Без улучшений шея слабее снастей.
+      function getEquipmentCapacity(key, level=Number(state.upgrades[key]) || 0) {
+        if (key === 'neck') return 1.3 + level * 1.2 + level * level * .05;
+        if (key === 'rod') return 3.0 + level * 2.5 + level * level * .12;
+        if (key === 'line') return 2.0 + level * 1.8 + level * level * .10;
+        return 0;
+      }
+      function getEquipmentCaps() {
+        return {
+          neck: getEquipmentCapacity('neck'),
+          rod: getEquipmentCapacity('rod'),
+          line: getEquipmentCapacity('line')
+        };
+      }
+      function showToast(message) {
+        const el = $('toast'); el.textContent = message; el.classList.add('show');
+        clearTimeout(toastTimeout); toastTimeout = setTimeout(() => el.classList.remove('show'), 2200);
+      }
+      function updateUI() {
+        $('coins').textContent = formatNumber(state.coins);
+        $('record').textContent = state.record ? formatNumber(state.record,1) : '—';
+        $('record-unit').textContent = state.record ? 'кг' : '';
+        $('total').textContent = formatNumber(state.total);
+        $('caught-count').textContent = formatNumber(state.total);
+        const species = Object.keys(state.collection).filter(id => state.collection[id]?.count > 0);
+        $('species-total').textContent = species.length;
+        $('species-count').textContent = `${species.length} из ${fishCatalog.length}`;
+        renderUpgrades(); renderCollection(); renderMeta();
+      }
+      function renderUpgrades() {
+        const root = $('upgrades'); root.innerHTML = '';
+        Object.entries(upgradeInfo).forEach(([key, info]) => {
+          const level = Number(state.upgrades[key]) || 0;
+          const cost = Math.round(info.base * Math.pow(info.scale, level));
+          const card = document.createElement('div'); card.className = 'upgrade';
+          const top = document.createElement('div'); top.className = 'upgrade-top';
+          const capacity = getEquipmentCapacity(key, level);
+          top.innerHTML = `<span class="upgrade-icon">${info.icon}</span><span class="upgrade-meta"><span class="level">УР. ${level}</span><span class="upgrade-capacity" title="Максимальная нагрузка">${formatNumber(capacity,1)} кг</span></span>`;
+          const title = document.createElement('h4'); title.textContent = info.name;
+          const desc = document.createElement('p');
+          desc.textContent = info.desc;
+          const button = document.createElement('button'); button.className = 'buy-btn';
+          button.innerHTML = `<svg class="coin-icon" viewBox="0 0 16 16" aria-hidden="true"><ellipse cx="8" cy="8" rx="6.1" ry="6.1" fill="#f7cb58" stroke="#b98125" stroke-width="1"/><ellipse cx="8" cy="8" rx="4.15" ry="4.15" fill="none" stroke="#fff0ad" stroke-width=".8"/><path d="M8 4.8v6.4M9.8 6.1c-.45-.55-1.05-.8-1.8-.8-1 0-1.7.48-1.7 1.25 0 1.85 3.4.85 3.4 2.45 0 .75-.7 1.3-1.75 1.3-.75 0-1.45-.28-1.95-.85" fill="none" stroke="#98651d" stroke-width=".8" stroke-linecap="round"/></svg><span>${formatNumber(cost)}</span>`;
+          button.disabled = state.coins < cost;
+          button.setAttribute('aria-label', `Купить улучшение: ${info.name} за ${cost} монет`);
+          button.addEventListener('click', () => buyUpgrade(key));
+          card.append(top,title,desc,button); root.append(card);
+        });
+      }
+      function renderCollection() {
+        const root = $('catch-list'); root.innerHTML = '';
+        fishCatalog.forEach(fish => {
+          const e = state.collection[fish.id]; const got = e && e.count > 0;
+          const row = document.createElement('div'); row.className = 'catch-row t-'+fish.tier + (got ? '' : ' locked');
+          const emoji = document.createElement('div'); emoji.className='catch-emoji'; emoji.textContent=fish.emoji;
+          const name = document.createElement('div'); name.className='catch-name'; name.textContent=got ? TC[fish.tier]+' '+fish.name : '???';
+          const meta = document.createElement('div'); meta.className='catch-meta rc-'+fish.tier; meta.textContent=got ? `${formatNumber(e.count)} шт. · рекорд ${formatNumber(e.best,1)} кг` : fish.rarity+(fish.loc&&LOCS[fish.loc]?' · '+LOCS[fish.loc].name:'');
+          row.append(emoji,name,meta); root.append(row);
+        });
+      }
+      function buyUpgrade(key) {
+        if (gamePhase !== 'idle') { showToast('Сначала закончи рыбалку.'); return; }
+        const info = upgradeInfo[key]; const level = Number(state.upgrades[key]) || 0;
+        const cost = Math.round(info.base * Math.pow(info.scale, level));
+        if (state.coins < cost) { showToast('Пока не хватает монет.'); return; }
+        state.coins -= cost; sfx.buy(); state.upgrades[key] = level + 1; saveState(); updateUI();
+        showToast(`${info.name}: теперь уровень ${level + 1}!`);
+      }
+      const scene = document.querySelector('.scene');
+      const fishingLine = $('fishing-line');
+      const bobberPosition = $('bobber-position');
+
+      function setNeckMeter(ratio, loadKg=0) {
+        const safeRatio = Math.max(0, ratio);
+        const pct = Math.max(0, Math.min(100, safeRatio * 100));
+        const fill = $('neck-meter-fill');
+        fill.style.width = `${pct}%`;
+        fill.classList.remove('strained','danger','critical');
+        if (safeRatio < .4) $('neck-meter-label').textContent = `${formatNumber(loadKg,1)} / ${formatNumber(getEquipmentCapacity('neck'),1)} кг · легко`;
+        else if (safeRatio < .7) { fill.classList.add('strained'); $('neck-meter-label').textContent = `${formatNumber(loadKg,1)} / ${formatNumber(getEquipmentCapacity('neck'),1)} кг · нагрузка`; }
+        else if (safeRatio <= 1) { fill.classList.add('danger'); $('neck-meter-label').textContent = `${formatNumber(loadKg,1)} / ${formatNumber(getEquipmentCapacity('neck'),1)} кг · предел близко`; }
+        else { fill.classList.add('critical'); $('neck-meter-label').textContent = `${formatNumber(loadKg,1)} / ${formatNumber(getEquipmentCapacity('neck'),1)} кг · ПЕРЕГРУЗКА`; }
+      }
+
+      function updateNeckPose(angle) {
+        // Основание шеи остаётся на корпусе, верх смещается вслед за головой.
+        const rad = angle * Math.PI / 180;
+        const drift = Math.sin(rad) * 34;
+        const topX = 516 + Math.sin(rad) * 12;
+        const topY = 220 + Math.max(0, angle - 48) * .17;
+        const leftTop = topX - 18;
+        const rightTop = topX + 18;
+        const leftBase = 493 + drift;
+        const rightBase = 539 + drift;
+        const neckPath = `M ${leftTop} ${topY} C ${leftTop-5+drift*.22} ${topY+15}, ${leftBase+drift*.15} 250, ${leftBase} 270 Q ${516+drift} 279 ${rightBase} 270 C ${rightBase-2} 249, ${rightTop+drift*.18} ${topY+16}, ${rightTop} ${topY} Z`;
+        $('neck-shape').setAttribute('d', neckPath);
+        $('neck-fold-1').setAttribute('d', `M ${500+drift*.18} 244 Q ${518+drift*.7} ${250+angle*.03} ${536+drift*.82} 243`);
+        $('neck-fold-2').setAttribute('d', `M ${500+drift*.2} 256 Q ${518+drift*.76} ${262+angle*.04} ${537+drift*.85} 255`);
+        $('head').style.transform = `rotate(${angle.toFixed(1)}deg)`;
+        $('torso-rig').style.transform = `rotate(${(-angle*.12).toFixed(1)}deg)`;
+        const browTilt = Math.min(8, angle*.10);
+        $('brow-left').setAttribute('d', `M492 179 Q502 ${174-browTilt} 511 178`);
+        $('brow-right').setAttribute('d', `M526 178 Q539 ${173-browTilt} 548 180`);
+      }
+
+      function setPhase(phase, title, sub, pill, buttonText, disabled=false) {
+        gamePhase = phase;
+        if (phase==='failure') { X.streak=0; X.lucky=false; sv(); renderMeta(); }
+        $('status-title').textContent = title;
+        $('status-sub').textContent = sub;
+        $('status-pill').textContent = pill;
+        $('status-pill').classList.toggle('bite', phase === 'bite');
+        actionBtn.textContent = buttonText;
+        actionBtn.disabled = disabled;
+        actionBtn.className = `main-btn state-${phase === 'idle' ? (state.total ? 'next' : 'cast') : phase}`;
+        const inFight = phase === 'reeling';
+        $('fight-console').hidden = !inFight;
+        $('action-row').hidden = inFight;
+        actionBtn.hidden = inFight;
+        scene.classList.toggle('is-waiting', phase === 'waiting');
+        scene.classList.toggle('is-bite', phase === 'bite');
+        scene.classList.toggle('is-casting', phase === 'casting');
+        if (!inFight) {
+          scene.classList.remove('fish-warning','fish-surging');
+          pullHeld = false; slackHeld = false;
+          $('pull-btn')?.classList.remove('pressed'); $('slack-btn')?.classList.remove('pressed');
+        }
+      }
+
+      const svgRoot = scene.querySelector('svg');
+      const castingArm = $('casting-arm');
+      const rodRig = $('rod-rig');
+      const rodShaft = $('rod-shaft');
+      const rodHighlight = $('rod-highlight');
+      let bobberFrame = null;
+      let armFrame = null;
+      let reelTimeout = null;
+      let rodTip = { x:623, y:65 };
+      let armAngle = 0;
+
+      function setCastingArmAngle(angle) {
+        armAngle = angle;
+        castingArm.setAttribute('transform', `rotate(${angle.toFixed(2)} 572 268)`);
+      }
+      function animateCastingArm(from, to, duration, onDone) {
+        if (armFrame) cancelAnimationFrame(armFrame);
+        const start = performance.now();
+        const frame = now => {
+          const t = Math.min(1, (now-start)/duration);
+          const eased = 1 + 2.6*Math.pow(t-1,3) + 1.6*Math.pow(t-1,2);
+          setCastingArmAngle(from + (to-from)*eased);
+          if (t < 1) armFrame = requestAnimationFrame(frame);
+          else { armFrame = null; if (onDone) onDone(); }
+        };
+        armFrame = requestAnimationFrame(frame);
+      }
+      function applyRodFlex(ratio) {
+        const flex = Math.max(0, Math.min(1.15, ratio));
+        const cx = 604 - 26 * flex;
+        const cy = 142 + 30 * flex;
+        const tx = 623 - 16 * flex;
+        const ty = 65 + 13 * flex;
+        const d = `M590 225 Q${cx.toFixed(1)} ${cy.toFixed(1)} ${tx.toFixed(1)} ${ty.toFixed(1)}`;
+        rodShaft.setAttribute('d', d);
+        rodHighlight.setAttribute('d', d);
+        rodTip = { x:tx, y:ty };
+      }
+      function getRodTipInScene() { return rgApply(getRodTipRaw()); }
+      function getRodTipRaw() {
+        // SVG-координаты рассчитываем вручную, чтобы леска не зависела от масштаба экрана.
+        const rad = armAngle * Math.PI / 180;
+        const dx = rodTip.x - 572;
+        const dy = rodTip.y - 268;
+        return {
+          x: 572 + dx * Math.cos(rad) - dy * Math.sin(rad),
+          y: 268 + dx * Math.sin(rad) + dy * Math.cos(rad)
+        };
+      }
+      function updateFishingLine(bobX, bobY) {
+        const tip = getRodTipInScene();
+        const controlX = (tip.x + bobX) / 2 - 32;
+        const controlY = Math.min(bobY - 18, (tip.y + bobY) / 2 - 8);
+        fishingLine.setAttribute('d', `M${tip.x.toFixed(1)} ${tip.y.toFixed(1)} Q${controlX.toFixed(1)} ${controlY.toFixed(1)} ${bobX.toFixed(1)} ${(bobY-1).toFixed(1)}`);
+      }
+      function animateBobberTo(x, y, duration=700, onDone, arc=0) {
+        if (bobberFrame) cancelAnimationFrame(bobberFrame);
+        const matrix = bobberPosition.transform.baseVal.consolidate()?.matrix;
+        const fromX = matrix ? matrix.e : 605;
+        const fromY = matrix ? matrix.f : 240;
+        const start = performance.now();
+        const ease = t => 1 - Math.pow(1-t, 3);
+        const frame = now => {
+          const t = Math.min(1, (now-start)/duration);
+          const e = ease(t);
+          const bx = fromX + (x-fromX)*e;
+          const by = fromY + (y-fromY)*e - Math.sin(Math.PI*t)*arc;
+          bobberPosition.setAttribute('transform', `translate(${bx.toFixed(1)} ${by.toFixed(1)})`);
+          updateFishingLine(bx, by);
+          if (t < 1) bobberFrame = requestAnimationFrame(frame);
+          else { bobberFrame = null; if (onDone) onDone(); }
+        };
+        bobberFrame = requestAnimationFrame(frame);
+      }
+
+      function castLine() {
+        if (gamePhase !== 'idle') return;
+        sfx.cast();
+        clearTimeout(biteTimeout);
+        clearTimeout(reelTimeout);
+        updateNeckPose(0); setNeckMeter(0,0); applyRodFlex(0); setCastingArmAngle(0);
+        $('rod-shaft').style.opacity = '1'; $('rod-highlight').style.opacity = '1'; $('rod-break-effect').style.opacity = '0';
+        $('mouth').setAttribute('d','M510 218 Q520 225 531 217');
+        $('fish-pop').classList.remove('show');
+        $('scene-bubble').textContent = 'Рыбак замахивается…';
+        setPhase('casting','Забрасываем удочку','Рука и удочка движутся вместе: замах, плавный бросок и сопровождение лески.','Заброс','🎯 ЗАБРАСЫВАЕМ…',true);
+        bobberPosition.style.opacity = '1';
+        fishingLine.style.opacity = '1';
+        bobberPosition.style.animation = 'none';
+        bobberPosition.setAttribute('transform','translate(605 240)');
+        updateFishingLine(605,240);
+        // Сначала плавный замах назад, затем ускоренный бросок вперёд.
+        animateCastingArm(0, 40, 230, () => {
+          $('scene-bubble').textContent = 'БРОСОК! ПОПЛАВОК ЛЕТИТ…';
+          scene.classList.add('is-casting');
+          let armDone = false, bobberDone = false;
+          const finishCast = () => {
+            if (!armDone || !bobberDone) return;
+            setPhase('waiting','Тихо… ждём поклёвку','Поплавок лёг на воду. Следи за ним — момент подсечки появится внезапно.','Ожидание','⏳ ЖДЁМ ПОКЛЁВКУ',true);
+            $('scene-bubble').textContent = 'Поплавок качается…';
+            const wait = (2300 + Math.random() * 3000) * BAIT().w;
+            biteTimeout = setTimeout(showBite, wait);
+          };
+          animateCastingArm(40, -56, 250, () => {
+            animateCastingArm(-56, 0, 340, () => { armDone = true; finishCast(); });
+          });
+          // Поплавок начинает полёт во время движения удочки, а не после него.
+          setTimeout(() => animateBobberTo(270,244,540, () => { bobberDone = true; rgSplash(270,246); finishCast(); }, 85), 45);
+        });
+      }
+
+      function showBite() {
+        if (gamePhase !== 'waiting') return;
+        biteDeadline = Date.now() + 4300; sfx.bite(); X.lucky=Math.random()<.08; if(X.lucky) sfx.win(); document.querySelector('.scene').animate([{transform:'scale(1)'},{transform:'scale(1.025)'},{transform:'scale(1)'}],{duration:280,easing:'ease-out'});
+        $('scene-bubble').textContent = X.lucky ? '⭐ ЗОЛОТАЯ ПОКЛЁВКА! ×3 ⭐' : 'ПОПЛАВОК РЕЗКО УШЁЛ ПОД ВОДУ!';
+        $('fish-pop').textContent = '❗'; $('fish-pop').classList.add('show');
+        const matrix = bobberPosition.transform.baseVal.consolidate()?.matrix;
+        if (matrix) animateBobberTo(matrix.e, matrix.f+21, 180);
+        setPhase('bite','ПОКЛЁВКА! ПОДСЕКАЙ!','Жми на яркую кнопку! Рыба не будет ждать вечно.','Клюёт!','⚡ ПОДСЕЧЬ И ВЫТЯНУТЬ');
+        countdownInterval = setInterval(() => {
+          const left = Math.max(0, (biteDeadline - Date.now()) / 1000);
+          if (left <= 0) missCatch();
+          else $('status-sub').textContent = `Подсекай скорее! Осталось ${left.toFixed(1).replace('.',',')} сек.`;
+        }, 100);
+      }
+
+      function missCatch() {
+        if (gamePhase !== 'bite') return;
+        X.streak=0; X.lucky=false; sv(); renderMeta();
+        clearInterval(countdownInterval); countdownInterval = null;
+        $('fish-pop').classList.remove('show');
+        $('scene-bubble').textContent = 'Рыба уплыла. Поплавок пустой.';
+        updateNeckPose(-4); setNeckMeter(0,0); applyRodFlex(0);
+        setPhase('idle','Упустил! Рыба оказалась хитрее','Ничего страшного — рыбак уже готов к новому забросу.','На берегу','🎣 ЗАКИНУТЬ СНОВА');
+        bobberPosition.style.animation = 'none';
+        animateCastingArm(armAngle,-14,110, () => animateCastingArm(-14,0,200));
+        showToast('Поклёвка пропущена — рыба сорвалась.');
+      }
+
+      function chooseFish() {
+        const rod = Number(state.upgrades.rod) || 0;
+        let weights = fishCatalog.map(f => {
+          let w = f.weight; if (f.loc && f.loc !== loc) return 0; if (['rare','epic','legendary'].includes(f.tier)) w *= (LOCS[loc].r||1)*BAIT().r*(X.lucky?3:1);
+          if (f.tier === 'common') w *= Math.max(.45, 1 - rod * .09);
+          if (f.tier === 'uncommon') w *= 1 + rod * .035;
+          if (f.tier === 'rare') w *= 1 + rod * .13;
+          if (f.tier === 'epic') w *= 1 + rod * .18;
+          if (f.tier === 'legendary') w *= 1 + rod * .22;
+          return w;
+        });
+        const total = weights.reduce((a,b)=>a+b,0); let roll = Math.random() * total;
+        for (let i=0;i<fishCatalog.length;i++) { roll -= weights[i]; if (roll <= 0) return fishCatalog[i]; }
+        return fishCatalog[0];
+      }
+      function getCurrentLoads(weight, tension, surgeMultiplier) {
+        const t = Math.max(0, Math.min(100, tension)) / 100;
+        return {
+          neck: weight * (.24 + t * .60) * surgeMultiplier,
+          rod: weight * (.30 + t * .58) * surgeMultiplier,
+          line: weight * (.25 + t * .65) * surgeMultiplier
+        };
+      }
+      function findOverloadedPart(loads, caps) {
+        return Object.entries(loads)
+          .map(([key, load]) => ({ key, ratio: load / Math.max(.1, caps[key]) }))
+          .filter(item => item.ratio > 1)
+          .sort((a,b) => b.ratio - a.ratio)[0]?.key || null;
+      }
+      function failureCopy(component) {
+        if (component === 'neck') return {
+          title:'ШЕЯ НЕ ВЫДЕРЖАЛА!', sub:'Рывок рыбы создал слишком большую нагрузку на шею. Попробуй улучшить шею или снасть.', bubble:'ШЕЯ ПЕРЕГРУЖЕНА!', emoji:'😵', toast:'Шея не выдержала рывок. Прокачай её или раньше ослабляй натяжение.'
+        };
+        if (component === 'rod') return {
+          title:'УДОЧКА СЛОМАЛАСЬ!', sub:'Резкий рывок перегрузил удочку. Улучши её, чтобы ловить более тяжёлую рыбу.', bubble:'ТРЕСК! УДОЧКА СЛОМАЛАСЬ!', emoji:'💥', toast:'Удочка сломалась от пикового натяжения. Улучши её или отпускай рыбу во время рывка.'
+        };
+        return {
+          title:'ЛЕСКА ЛОПНУЛА!', sub:'Рывок создал слишком большое натяжение. Улучши леску, чтобы она выдерживала более тяжёлую рыбу.', bubble:'ХЛОП! ЛЕСКА ЛОПНУЛА!', emoji:'✂️', toast:'Леска лопнула от резкого рывка. Улучши её или вовремя ослабляй натяжение.'
+        };
+      }
+      function renderFightMeters(loads, caps) {
+        const tension = fightState.tension;
+        const progress = fightState.progress;
+        $('fight-progress-fill').style.width = `${Math.min(100,progress)}%`;
+        $('fight-progress-label').textContent = `${Math.floor(progress)}%`;
+        $('fight-tension-fill').style.width = `${tension}%`;
+        $('fight-tension-label').textContent = `${Math.round(tension)}% · ${tension < 30 ? 'слабо' : tension <= 70 ? 'рабочая зона' : tension <= 86 ? 'опасно' : 'критично'}`;
+        $('fight-tension-fill').classList.toggle('high', tension > 70 && tension <= 86);
+        $('fight-tension-fill').classList.toggle('critical', tension > 86);
+        for (const key of ['neck','rod','line']) {
+          const ratio = loads[key] / caps[key];
+          const card = $(`load-${key}-card`);
+          card.classList.toggle('warning', ratio >= .72 && ratio <= 1);
+          card.classList.toggle('danger', ratio > 1);
+          $(`load-${key}`).textContent = `${formatNumber(loads[key],1)} / ${formatNumber(caps[key],1)} кг`;
+          fightState.peakLoads[key] = Math.max(fightState.peakLoads[key], loads[key]);
+        }
+        const neckRatio = loads.neck / caps.neck;
+        setNeckMeter(neckRatio, loads.neck);
+        const neckAngle = Math.min(78, neckRatio * 58 + (fightState.surgeActive ? 5 : 0) + Math.sin(fightState.elapsed * 8) * (fightState.surgeActive ? 3 : 1.2));
+        updateNeckPose(neckAngle);
+        applyRodFlex(loads.rod / caps.rod);
+        setCastingArmAngle(-Math.min(17, (loads.rod / caps.rod) * 13));
+      }
+      function updateFightAdvice() {
+        const advice = $('fight-advice');
+        const action = $('fight-simple-action');
+        advice.classList.remove('warning','danger');
+        action.classList.toggle('react', !!fightState.surgeWarning || !!fightState.surgeActive);
+        if (fightState.surgeActive) {
+          advice.textContent = '‼️ Рыба рвётся! Нажми кнопку, чтобы ослабить леску.';
+          advice.classList.add('danger');
+          action.textContent = '⬇️ ОСЛАБИТЬ ЛЕСКУ';
+        } else if (fightState.surgeWarning) {
+          advice.textContent = '⚠️ Рыба готовится к рывку — ослабь леску заранее.';
+          advice.classList.add('warning');
+          action.textContent = '⬇️ ОСЛАБИТЬ ЛЕСКУ';
+        } else if (fightState.tension > 78) {
+          advice.textContent = '🟠 Слишком сильное натяжение. Нажми, чтобы ослабить.';
+          advice.classList.add('warning');
+          action.textContent = '⬇️ ОСЛАБИТЬ ЛЕСКУ';
+        } else {
+          advice.textContent = '🟢 Всё хорошо. Подтягивай рыбу короткими нажатиями!';
+          action.textContent = '⬆️ ПОДТЯНУТЬ РЫБУ';
+        }
+      }
+      function clearFight() {
+        if (fightInterval) clearInterval(fightInterval);
+        fightInterval = null; fightState = null;
+        pullHeld = false; slackHeld = false;
+        $('pull-btn')?.classList.remove('pressed'); $('slack-btn')?.classList.remove('pressed');
+        scene.classList.remove('fish-warning','fish-surging');
+      }
+      function releaseControls() {
+        pullHeld = false; slackHeld = false;
+        $('pull-btn')?.classList.remove('pressed'); $('slack-btn')?.classList.remove('pressed');
+      }
+      $('fight-simple-action').addEventListener('click', () => {
+        if (gamePhase !== 'reeling' || !fightState) return;
+        if (fightState.surgeActive || fightState.surgeWarning || fightState.tension > 78) {
+          fightState.tension = Math.max(28, fightState.tension - 20);
+          fightState.lastPlayerAction = 'slack';
+        } else {
+          sfx.pull(); fightState.progress = Math.min(100, fightState.progress + 5.5 * (1 / (1 + Math.log1p(fightState.weight) * .18)));
+          fightState.tension = Math.min(82, fightState.tension + 7);
+          fightState.lastPlayerAction = 'pull';
+        }
+        $('fight-simple-action').classList.add('pressed');
+        setTimeout(() => $('fight-simple-action')?.classList.remove('pressed'), 110);
+      });
+      window.addEventListener('blur', releaseControls);
+      document.addEventListener('visibilitychange', () => { if (document.hidden) releaseControls(); });
+
+      function escapeFish(reason='time') {
+        if (gamePhase !== 'reeling' || !fightState) return;
+        const fish = fightState.fish;
+        clearFight();
+        $('fish-pop').classList.remove('show');
+        $('scene-bubble').textContent = reason === 'loose' ? 'ЛЕСКА ПРОВИСЛА — РЫБА ОСВОБОДИЛАСЬ!' : 'РЫБА УСТАЛА ЖДАТЬ И УШЛА В ГЛУБИНУ!';
+        updateNeckPose(0); setNeckMeter(0,0); applyRodFlex(0);
+        setPhase('failure','РЫБА СОРВАЛАСЬ!',reason === 'loose' ? `${fish.name} почувствовала слабину и освободилась. Следи за подсказкой и вовремя нажимай кнопку.` : `${fish.name} затянула борьбу. Нажимай кнопку по подсказке: подтягивай рыбу и ослабляй леску во время рывков.`, 'Сход','↩ ВОЗВРАЩАЕМСЯ…',true);
+        showToast(reason === 'loose' ? 'Слишком долго держал леску свободной.' : 'Рыба ушла после долгой борьбы.');
+        setTimeout(() => {
+          bobberPosition.style.opacity = '0'; fishingLine.style.opacity = '0';
+          bobberPosition.setAttribute('transform','translate(605 240)');
+          setPhase('idle','Рыбак готов к новой попытке','Попробуй снова и следи за поведением рыбы.','На берегу','🎣 ЗАКИНУТЬ СНОВА');
+        }, 1050);
+      }
+      function failFight(component, loads, caps) {
+        if (gamePhase !== 'reeling' || !fightState) return;
+        const copy = failureCopy(component); component==='neck'?sfx.stretch():sfx.snap();
+        clearFight();
+        $('scene-bubble').textContent = copy.bubble;
+        $('fish-pop').textContent = copy.emoji; $('fish-pop').classList.add('show');
+        setPhase('failure',copy.title,copy.sub,'Срыв','↩ ВОЗВРАЩАЕМ СНАСТЬ…',true);
+        showToast(copy.toast);
+        if (component === 'neck') updateNeckPose(78);
+        if (component === 'rod') { $('rod-shaft').style.opacity = '0'; $('rod-highlight').style.opacity = '0'; $('rod-break-effect').style.opacity = '1'; }
+        if (component === 'line') fishingLine.style.opacity = '0';
+        setTimeout(() => {
+          $('fish-pop').classList.remove('show');
+          updateNeckPose(0); setNeckMeter(0,0); applyRodFlex(0);
+          $('rod-shaft').style.opacity = '1'; $('rod-highlight').style.opacity = '1'; $('rod-break-effect').style.opacity = '0';
+          animateCastingArm(armAngle,0,230, () => {
+            bobberPosition.style.opacity = '0'; fishingLine.style.opacity = '0';
+            bobberPosition.setAttribute('transform','translate(605 240)');
+            setPhase('idle',copy.title,'Улучши слабейшую часть снасти и попробуй ещё раз.','На берегу','🎣 ЗАКИНУТЬ СНОВА');
+          });
+        }, 1050);
+      }
+      function tickFight() {
+        if (gamePhase !== 'reeling' || !fightState) return;
+        const now = performance.now();
+        const dt = Math.min(.12, Math.max(.02, (now - fightState.lastTick) / 1000));
+        fightState.lastTick = now;
+        fightState.elapsed += dt;
+        const fish = fightState.fish;
+        const caps = fightState.caps;
+        const toSurge = fightState.nextSurgeAt - fightState.elapsed;
+        if (!fightState.surgeActive && toSurge <= 0) {
+          fightState.surgeActive = true;
+          fightState.surgeEndsAt = fightState.elapsed + fish.surgeDuration;
+        }
+        if (fightState.surgeActive && fightState.elapsed >= fightState.surgeEndsAt) {
+          fightState.surgeActive = false;
+          fightState.nextSurgeAt = fightState.elapsed + fish.surgeEvery * (.82 + Math.random() * .36);
+        }
+        fightState.surgeWarning = !fightState.surgeActive && (fightState.nextSurgeAt - fightState.elapsed) < 2.5;
+        scene.classList.toggle('fish-warning', fightState.surgeWarning);
+        scene.classList.toggle('fish-surging', fightState.surgeActive);
+
+        // Простое управление: натяжение меняется само, игрок вмешивается одной кнопкой.
+        fightState.tension += (fightState.surgeActive ? 17 : fightState.surgeWarning ? 5 : -1.2) * dt;
+        fightState.tension = Math.max(0, Math.min(100, fightState.tension));
+        fightState.tension = Math.max(0, Math.min(100, fightState.tension));
+
+        const surgeMultiplier = fightState.surgeActive ? fish.surgePower : 1;
+        const loads = getCurrentLoads(fightState.weight, fightState.tension, surgeMultiplier);
+        const overloaded = findOverloadedPart(loads, caps);
+        if (overloaded) {
+          fightState.overloadPart = overloaded;
+          fightState.overloadTime += dt;
+        } else {
+          fightState.overloadTime = Math.max(0, fightState.overloadTime - dt * 1.6);
+          fightState.overloadPart = null;
+        }
+        if (fightState.overloadTime >= .58) {
+          failFight(fightState.overloadPart, loads, caps);
+          return;
+        }
+
+        // Рыба постепенно приближается сама; нажатия игрока дают заметный бонус.
+        const ideal = fightState.tension < 28 ? .25 : fightState.tension <= 72 ? 1 : fightState.tension <= 86 ? .55 : .18;
+        const weightPenalty = 1 / (1 + Math.log1p(fightState.weight) * .46);
+        fightState.progress += 2.0 * fish.reelRate * weightPenalty * ideal * dt;
+        if (fightState.tension < 18) {
+          fightState.looseTime += dt;
+          fightState.progress = Math.max(0, fightState.progress - 2.2 * dt);
+        } else fightState.looseTime = Math.max(0, fightState.looseTime - dt * 1.4);
+        if (fightState.looseTime > 3.4) { escapeFish('loose'); return; }
+
+        fightState.peakLoads = {
+          neck: Math.max(fightState.peakLoads.neck, loads.neck),
+          rod: Math.max(fightState.peakLoads.rod, loads.rod),
+          line: Math.max(fightState.peakLoads.line, loads.line)
+        };
+        renderFightMeters(loads, caps);
+        updateFightAdvice();
+        const bobX = 270 + Math.min(1,fightState.progress/100) * 245 + (fightState.surgeActive ? Math.sin(now/42)*5 : 0);
+        const bobY = 244 - fightState.tension * .045 + (fightState.surgeActive ? Math.sin(now/31)*3 : 0);
+        bobberPosition.setAttribute('transform',`translate(${bobX.toFixed(1)} ${bobY.toFixed(1)})`);
+        updateFishingLine(bobX,bobY);
+        $('fight-time').textContent = `${Math.max(0,Math.ceil(fightState.maxDuration - fightState.elapsed))} сек.`;
+        if (fightState.progress >= 100) {
+          const neckRatio = loads.neck / caps.neck;
+          const finalAngle = Math.min(78, neckRatio * 58);
+          const completed = fightState;
+          clearFight();
+          finishCatch(completed.fish, completed.weight, finalAngle, completed.caps, neckRatio, completed.peakLoads);
+          return;
+        }
+        if (fightState.elapsed >= fightState.maxDuration) { escapeFish('time'); return; }
+      }
+      function reelIn() {
+        if (gamePhase !== 'bite' || Date.now() > biteDeadline) { missCatch(); return; }
+        clearInterval(countdownInterval); countdownInterval = null;
+        $('fish-pop').classList.remove('show');
+        const fish = chooseFish();
+        const weight = Math.max(.1, fish.min + Math.random() * (fish.max - fish.min));
+        const caps = getEquipmentCaps();
+        fightState = {
+          fish, weight, caps, progress:0, tension:42, elapsed:0, lastTick:performance.now(),
+          nextSurgeAt:fish.surgeEvery * .62, surgeEndsAt:0, surgeActive:false, surgeWarning:false,
+          overloadTime:0, overloadPart:null, looseTime:0,
+          maxDuration:Math.min(78, 35 + Math.sqrt(weight) * 5.2),
+          peakLoads:{neck:0,rod:0,line:0}
+        };
+        setPhase('reeling','На крючке! Начинается борьба.','Не держи кнопку постоянно: подтягивай рыбу в рабочей зоне и ослабляй леску перед рывками.','Вываживание','ВЫВАЖИВАНИЕ',true);
+        $('fight-target').textContent = `${fish.name} · ${formatNumber(weight,1)} кг`;
+        $('fight-style').textContent = fish.fightStyle || 'Сопротивляется и дёргает леску';
+        $('fight-time').textContent = `${Math.ceil(fightState.maxDuration)} сек.`;
+        $('scene-bubble').textContent = `${fish.name.toUpperCase()} НА КРЮЧКЕ — НЕ СПЕШИ!`;
+        $('fish-pop').textContent = fish.emoji; $('fish-pop').classList.add('show');
+        bobberPosition.style.opacity = '1'; fishingLine.style.opacity = '1';
+        $('fight-progress-fill').style.width = '0%'; $('fight-progress-label').textContent = '0%';
+        $('fight-tension-fill').style.width = '42%'; $('fight-tension-label').textContent = '42% · рабочая зона';
+        renderFightMeters(getCurrentLoads(weight,42,1),caps);
+        updateFightAdvice();
+        fightInterval = setInterval(tickFight,70);
+      }
+      function finishCatch(fish, weight, angle, caps, neckRatio, peakLoads={neck:0,rod:0,line:0}) {
+        const bonus = Math.round((fish.bonus + weight * (5.5 + (Number(state.upgrades.rod)||0) * .25)) * (LOCS[loc].m||1) * BAIT().m * (1+Math.min(10,X.streak)*.1) * (X.lucky?3:1));
+        state.coins += bonus; state.total += 1; X.streak++; X.lucky=false; sv(); setTimeout(submitLB,0); floatCoins(bonus);
+        if (weight > state.record) { state.record = weight; state.bestName = fish.name; }
+        if (!state.collection[fish.id]) state.collection[fish.id] = {count:0,best:0};
+        state.collection[fish.id].count += 1;
+        state.collection[fish.id].best = Math.max(state.collection[fish.id].best || 0, weight);
+        state.recent.unshift({id:fish.id,weight,at:Date.now()}); state.recent = state.recent.slice(0,5);
+        saveState(); updateUI(); currentCatch = {fish,weight,bonus,angle,capacity:caps.neck};
+        const isBigCatch = weight >= 10; isBigCatch?sfx.big():sfx.win(); lastShare=`Поймал ${fish.name.toLowerCase()} на ${formatNumber(weight,1)} кг в «Лысом клёве»! 🦒🎣`;
+        $('scene-bubble').textContent = isBigCatch ? 'ТРОЙНОЙ САЛЮТ! УЛОВ БОЛЬШЕ 10 КГ!' : 'УЛОВ НА БЕРЕГУ!';
+        $('fish-pop').textContent = fish.emoji; $('fish-pop').classList.add('show');
+        $('mouth').setAttribute('d','M510 221 Q520 210 532 221');
+        scene.classList.remove('celebrating','big-catch');
+        void scene.offsetWidth; // Перезапуск анимации даже при повторном крупном улове.
+        setPhase(
+          'celebrating',
+          isBigCatch ? 'ТРОФЕЙ 10+ КГ! НЕВЕРОЯТНО!' : 'ВОТ ЭТО УЛОВ!',
+          isBigCatch ? 'Рыбак взлетает в кувырке, а изо рта вырывается праздничный салют!' : 'Рыбак ликует: язык вылетает наружу и трясётся как праздничная лента.',
+          'Победа',
+          isBigCatch ? '🎆 ТРОФЕЙНЫЙ УЛОВ!' : '🎉 ЕСТЬ УЛОВ!',
+          true
+        );
+        scene.classList.add('celebrating');
+        if (isBigCatch) scene.classList.add('big-catch');
+        const celebrationDuration = isBigCatch ? 2050 : 1220;
+        setTimeout(() => {
+          scene.classList.remove('celebrating','big-catch');
+          setPhase('idle','Отличная рыбалка!','Улов отправлен в садок. Проверь пределы снастей перед следующим забросом.','На берегу','🎣 ЗАКИНУТЬ СНОВА');
+          openResult(fish,weight,bonus, Object.values(peakLoads).some(v => v > 0) && peakLoads.neck > caps.neck * .82);
+        }, celebrationDuration);
+      }
+      function openResult(fish, weight, bonus, overCapacity) {
+        $('result-kicker').textContent = fish.tier === 'legendary' ? 'НЕВЕРОЯТНО! ЛЕГЕНДАРНЫЙ УЛОВ' : 'ЕСТЬ УЛОВ!';
+        $('result-emoji').textContent = fish.emoji;
+        $('result-name').textContent = fish.name;
+        $('result-rarity').textContent = TC[fish.tier]+' '+fish.rarity.toUpperCase(); $('result-modal').dataset.t = fish.tier;
+        $('result-rarity').className = `rarity ${fish.tier}`;
+        $('result-weight').innerHTML = `${formatNumber(weight,1)} <small>кг</small>`;
+        $('result-reward').innerHTML = `+${formatNumber(bonus)} ${COIN}`;
+        $('result-desc').textContent = overCapacity
+          ? 'Шея была на пределе, но вся снасть выдержала. Следующий крупный улов может оказаться сложнее.'
+          : 'Шея и снасть справились с нагрузкой. Рыбак доволен, садок пополнился.';
+        $('result-modal').classList.add('show');
+      }
+      function closeResult() {
+        $('result-modal').classList.remove('show');
+        $('fish-pop').classList.remove('show');
+        updateNeckPose(0); setNeckMeter(0, 0); applyRodFlex(0);
+        $('rod-shaft').style.opacity = '1'; $('rod-highlight').style.opacity = '1'; $('rod-break-effect').style.opacity = '0';
+        $('mouth').setAttribute('d','M510 218 Q520 225 531 217');
+        $('scene-bubble').textContent = 'Клёв сегодня обещает быть!';
+        clearFight();
+        animateCastingArm(armAngle,0,150);
+        scene.classList.remove('celebrating');
+        bobberPosition.style.animation = 'none';
+        animateBobberTo(605,240,270, () => { bobberPosition.style.opacity = '0'; fishingLine.style.opacity = '0'; });
+      }
+      actionBtn.addEventListener('click', () => {
+        if (gamePhase === 'idle') castLine();
+        else if (gamePhase === 'bite') reelIn();
+      });
+      $('close-result').addEventListener('click', closeResult);
+      $('result-modal').addEventListener('click', e => { if (e.target === $('result-modal')) closeResult(); });
+      document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('result-modal').classList.contains('show')) closeResult(); });
+
+      // Telegram Mini App SDK подключается асинхронно: локальная демо-версия не ждёт сеть.
+      function initTelegramMiniApp() {
+        const boot = () => {
+          try {
+            const tg = window.Telegram?.WebApp;
+            if (tg) { tg.ready(); tg.expand(); }
+          } catch (error) { /* Telegram API необязателен для локального прототипа. */ }
+        };
+        if (window.Telegram?.WebApp) { boot(); return; }
+        const sdk = document.createElement('script');
+        sdk.src = 'https://telegram.org/js/telegram-web-app.js';
+        sdk.async = true;
+        sdk.onload = boot;
+        document.head.appendChild(sdk);
+      }
+      initTelegramMiniApp();
+      updateUI();
+      setNeckMeter(0,0);
+    })();
+  </script>
+</body>
+</html>
